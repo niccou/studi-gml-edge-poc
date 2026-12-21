@@ -13,6 +13,11 @@ internal static class JsonPositions
         Stream json,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        if (json.CanSeek && json.Length == 0)
+        {
+            throw new UnusableInputException("fichier vide");
+        }
+
         await using var elements = JsonSerializer
             .DeserializeAsyncEnumerable<JsonElement>(json, StreamingOptions, cancellationToken)
             .GetAsyncEnumerator(cancellationToken);
@@ -65,7 +70,8 @@ internal static class JsonPositions
         }
         catch (JsonException exception)
         {
-            throw new UnusableInputException("JSON vide, invalide ou qui n'est pas une liste", exception);
+            var line = exception.LineNumber + 1;
+            throw new UnusableInputException($"JSON invalide à la ligne {line}, une liste complète est attendue", exception);
         }
     }
 
