@@ -1,0 +1,87 @@
+# Décisions en attente
+
+Nicolas tranche chaque point. Aucun agent ne code une option avant sa décision (principe I de la
+constitution).
+
+Aucune décision en attente.
+
+# Décisions prises
+
+| Décision | Choix de Nicolas | Date |
+|---|---|---|
+| D1. Pré-alerte `[WARN ZFE]` (FR-005) | A : une fois par approche, pas à la sortie, réarmée à 500 m ou plus | 2026-12-21 |
+| D2. Fenêtre et période réfractaire (FR-010) | A : 300 ms et 2 000 ms | 2026-12-21 |
+| D3. Format de `daily_score.json` (FR-014) | C : fichier complet avec la liste horodatée des freinages ; l'énoncé n'impose aucun format | 2026-12-21 |
+| D4. Premier point déjà dans la zone | A : il déclenche une alerte | 2026-12-21 |
+| D5. Point exactement sur un côté | A : il est dans la zone, avec un test explicite | 2026-12-21 |
+| D6. Données invalides | A : lignes et points ignorés, signalés et comptés. Une erreur bloquante arrête seulement le module concerné, l'autre continue ; code de sortie différent de 0 | 2026-12-21 |
+| D7. Horodatages de l'accéléromètre et date du score | A : secondes Unix, décimales acceptées ; date tirée de ce fichier, en temps universel. Un horodatage qui recule est une ligne invalide | 2026-12-21 |
+| D8. Ancien `daily_score.json` | A : supprimé au début du traitement Safety. Suppression impossible : erreur bloquante du module Safety, avec un message clair | 2026-12-21 |
+
+Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--delay-ms`, codes de sortie,
+`generate`) sont dans la section « Clarifications » de `specs/001-edge-engine/spec.md`.
+
+## Contraintes décidées pour le plan
+
+- L'option `--delay-ms` remplace toute notion de « vitesse de démo » (`--speed`).
+- La pause est seulement dans l'affichage (`Cli`), jamais dans les moteurs (`Core`).
+- Structure confirmée : `GmlEdge.slnx`, `src/GmlEdge.Core`, `src/GmlEdge.Cli`, `tests/GmlEdge.Tests`
+  avec xUnit.
+- Options des commandes :
+
+  | Commande | Options |
+  |---|---|
+  | `zfe` | `--polygon`, `--gps`, `--quiet` |
+  | `safety` | `--input`, `--gps` (facultative), `--output`, `--quiet` |
+  | `run` | `--polygon`, `--gps`, `--input`, `--output`, `--quiet` |
+
+- `--quiet` masque le défilement des points et des mesures, jamais les alertes ni les erreurs.
+- `generate` : `--seed` vaut 42 et `--brakings` 12 par défaut.
+- Intégration continue :
+  - `ci.yml`, `release.yml` et `dependabot.yml` entrent avec la première pull request de code, qui
+    doit être verte ;
+  - l'étape de démo (`demo --delay-ms 0`) et le job mémoire entrent avec les pull requests qui
+    livrent ces commandes, sans jamais laisser un test désactivé ;
+  - le job mémoire vérifie que `safety` trouve exactement 12 freinages ;
+  - la couverture échoue sous 80 % des lignes de l'application, `Core` et `Cli` (principe V), lues
+    dans le rapport Cobertura, sans nouvelle dépendance.
+
+## Note sur D2
+
+Constat sur `data/accelerometer_data.csv` : les horodatages augmentent de 1 par ligne. Lus comme des
+secondes Unix, ils donnent une mesure par seconde. Le minimum de l'axe Y dépend alors du nombre de
+mesures par fenêtre :
+
+| Mesures par fenêtre | Minimum filtré (m/s²) | Freinage détecté à -2,5 |
+|---|---|---|
+| 1 | -3,45 | Oui |
+| 2 | -2,33 | Non |
+| 3 | -1,82 | Non |
+
+Les trois options proposées ne contenaient qu'une mesure par fenêtre : elles détectent le
+freinage, mais ne filtrent rien sur ce fichier. L'effet du filtre doit être montré avec un jeu de
+test supplémentaire, à fréquence plus élevée.
+
+## Note sur D3
+
+Contenu, noms de champs en anglais, arrondi à deux décimales et dates en temps universel validés par
+Nicolas. Résultat attendu avec les données de l'annexe 3 :
+
+```json
+{
+  "date": "2023-03-15",
+  "distanceKm": 10.37,
+  "harshBrakingCount": 1,
+  "harshBrakingPer100Km": 9.65,
+  "parameters": {
+    "thresholdMps2": -2.5,
+    "smoothingWindowMs": 300,
+    "refractoryPeriodMs": 2000
+  },
+  "rowsRead": 10,
+  "rowsIgnored": 0,
+  "harshBrakingEvents": [
+    { "timestamp": "2023-03-15T11:33:25Z", "accelerationYMps2": -3.45 }
+  ]
+}
+```

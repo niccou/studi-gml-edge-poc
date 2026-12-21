@@ -1,0 +1,113 @@
+# Intégration continue du POC Edge (bloc 2) : tourne sur chaque PR et sur main.
+# Hypothèses (à respecter par /speckit-plan et /speckit-tasks) :
+# - solution GmlEdge.slnx à la racine : src/GmlEdge.Core, src/GmlEdge.Cli, tests/GmlEdge.Tests (xUnit) ;
+# - la CLI expose les commandes : zfe, safety, run, generate, demo (options décrites dans le README).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  CLI_DLL: src/GmlEdge.Cli/bin/Release/net10.0/GmlEdge.Cli.dll
+
+jobs:
+  build-test:
+    name: Build, format, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore GmlEdge.slnx
+
+      - name: Format (aucun écart toléré)
+        run: dotnet format GmlEdge.slnx --verify-no-changes --no-restore
+
+      - name: Build (avertissements = erreurs)
+        run: dotnet build GmlEdge.slnx --no-restore -c Release -warnaserror
+
+      - name: Tests + couverture
+        run: >
+          dotnet test GmlEdge.slnx --no-build -c Release
+          --collect:"XPlat Code Coverage" --results-directory ./TestResults
+
+      # Principe V de la constitution : 80 % des lignes de l'application (Core et Cli, hors tests).
+      - name: Couverture minimale de 80 %
+        run: |
+          report=$(find TestResults -name coverage.cobertura.xml)
+          test "$(echo "$report" | grep -c .)" -eq 1 || { echo "Un seul rapport Cobertura attendu"; exit 1; }
+          for assembly in GmlEdge.Core GmlEdge.Cli; do
+            grep -q "<package name=\"$assembly\"" "$report" || { echo "$assembly absent du rapport"; exit 1; }
+          done
+          covered=$(grep -o 'lines-covered="[0-9]*"' "$report" | head -n 1 | tr -dc '0-9')
+          valid=$(grep -o 'lines-valid="[0-9]*"' "$report" | head -n 1 | tr -dc '0-9')
+          test "${valid:-0}" -gt 0 || { echo "Aucune ligne mesurée"; exit 1; }
+          echo "Couverture : $((covered * 100 / valid)) % ($covered / $valid lignes)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test $((covered * 100)) -ge $((valid * 80)) || { echo "Couverture sous 80 %"; exit 1; }
+
+      - name: Résultats de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+          if-no-files-found: ignore
+
+      # La démo de la vidéo doit tourner sans planter, y compris sur les entrées invalides volontaires.
+      - name: Démo (fumée)
+        run: dotnet "$CLI_DLL" demo --delay-ms 0
+
+  memory-budget:
+    name: Budget mémoire 150 Mo (8 h à 100 Hz)
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build src/GmlEdge.Cli -c Release
+
+      - name: Générer 2 880 000 lignes d'accéléromètre et une longue trace GPS
+        run: |
+          mkdir -p tmp
+          dotnet "$CLI_DLL" generate --hours 8 --hz 100 --accel-out tmp/accel-8h.csv --gps-points 100000 --gps-out tmp/gps-long.json
+
+      # Deux garde-fous : le tas .NET est plafonné à 150 Mo (plantage si dépassé)
+      # et la mémoire réelle du processus (RSS) est mesurée puis comparée au budget.
+      - name: Traitement complet sous contrainte mémoire
+        env:
+          DOTNET_GCHeapHardLimit: "0x9600000" # 150 Mo
+        run: |
+          /usr/bin/time -v dotnet "$CLI_DLL" safety --input tmp/accel-8h.csv --gps tmp/gps-long.json --output tmp/daily_score.json 2> tmp/time-safety.txt
+          /usr/bin/time -v dotnet "$CLI_DLL" zfe --polygon data/lyon_polygon.json --gps tmp/gps-long.json --quiet 2> tmp/time-zfe.txt
+          for f in tmp/time-safety.txt tmp/time-zfe.txt; do
+            kb=$(grep "Maximum resident set size" "$f" | awk '{print $6}')
+            echo "$f : pic mémoire $((kb / 1024)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$kb" -le 153600 || { echo "Budget de 150 Mo dépassé"; exit 1; }
+          done
+
+      # Le fichier généré contient 12 freinages par défaut (--brakings 12).
+      - name: Vérifier les 12 freinages détectés
+        run: |
+          count=$(jq '.harshBrakingCount' tmp/daily_score.json)
+          echo "Freinages détectés : $count (attendu : 12)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$count" = "12"
