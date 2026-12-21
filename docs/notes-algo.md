@@ -54,6 +54,7 @@ donc rien sur ces données ; son utilité se voit à 100 mesures par seconde.
 |---|---|---|---|
 | `RunCommand.RunAsync` | O(N) loin de la zone, O(N × V) au pire | O(V + B) | Les deux modules l'un après l'autre, chaque fichier lu une seule fois |
 | `AccelerometerGenerator.Write`, `GpsTraceGenerator.Write`, `GenerateCommand.Run` | O(N) | O(1) | Chaque ligne est écrite dès qu'elle est calculée |
+| `DemoCommand.RunAsync` | celui de 14 appels à `RunCommand` | comme `RunCommand` | Petits fichiers de `data/` |
 
 **Utilité du filtre** : sur un fichier généré avec 12 freinages et 12 pointes isolées, la fenêtre de 300 ms
 trouve 12 freinages. Sans filtre (`--window-ms 0`), 24 sont comptés, dont 12 à tort.
@@ -77,6 +78,8 @@ Le job « Budget mémoire 150 Mo » refait la mesure à chaque pull request et �
 |---|---|---|---|
 | `CommandLineOptions.Parse` | O(A), avec A arguments | O(A) | Un dictionnaire, sans relire les options déjà vues |
 | Chaque option de `CommandLineOptions` | O(1) | O(1) | Recherche dans le dictionnaire |
+| `InputFile.Open`, `InputFile.IsFileProblem` | O(1) | O(1) | Ouvre un flux, sans rien lire |
+| Fonctions de `ConsoleReporter` | O(1) | O(1) | Une ligne écrite par message |
 | `CliApplication.RunAsync` et `GuardAsync` | celui de la commande | O(1) | Choisissent la commande et traduisent les erreurs |
 
 ## Limites connues

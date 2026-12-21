@@ -68,6 +68,10 @@ jobs:
           path: TestResults
           if-no-files-found: ignore
 
+      # La démo de la vidéo doit tourner sans planter, y compris sur les entrées invalides volontaires.
+      - name: Démo (fumée)
+        run: dotnet "$CLI_DLL" demo --delay-ms 0
+
   # Exigence EN-10 (annexe 2 de l'énoncé) : « RAM disponible pour l'app : 150 Mo maximum ».
   memory-budget:
     name: Budget mémoire 150 Mo (8 h à 100 Hz)

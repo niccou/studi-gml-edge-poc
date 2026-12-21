@@ -221,15 +221,15 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 ### Tests for User Story 4
 
-- [ ] T055 [P] [US4] Écrire `Tests/Acceptance/DemoCommandTests.cs` : cas normal puis erreurs annoncées, démo menée jusqu'au bout, pause de 1 000 ms par défaut, mêmes messages avec `--delay-ms 0`, code 0 si tout est conforme, code 1 si un cas donne un autre résultat ou si `data/` est introuvable ; cite EN-07, EN-08 et EN-09
-- [ ] T056 [P] [US4] Écrire `Tests/Unit/OfflineTests.cs` : `Core` et `Cli` ne référencent aucune bibliothèque réseau (FR-015)
+- [X] T055 [P] [US4] Écrire `Tests/Acceptance/DemoCommandTests.cs` : cas normal puis erreurs annoncées, démo menée jusqu'au bout, pause de 1 000 ms par défaut, mêmes messages avec `--delay-ms 0`, code 0 si tout est conforme, code 1 si un cas donne un autre résultat ou si `data/` est introuvable ; cite EN-07, EN-08 et EN-09
+- [X] T056 [P] [US4] Écrire `Tests/Unit/OfflineTests.cs` : `Core` et `Cli` ne référencent aucune bibliothèque réseau (FR-015)
 
 ### Implementation for User Story 4
 
-- [ ] T057 [US4] Créer `Cli/Commands/DemoCommand.cs` : `run` sur l'annexe 3, puis cas d'erreur de `data/invalid/`, chacun comparé à son code attendu ; pause transmise à `RunCommand` en paramètre C# ; recherche de `data/` selon research.md R11
-- [ ] T058 [P] [US4] Écrire `README.md` (EN-06) : prérequis, procédure de test en local, commande unique de démo, commandes et options, tableau des codes de sortie
-- [ ] T059 [US4] Rétablir l'étape « Démo (fumée) » avec `demo --delay-ms 0` dans `.github/workflows/ci.yml`
-- [ ] T060 [US4] Relire `docs/notes-algo.md` (toutes les fonctions publiques y figurent) et mettre à jour `docs/ia/journal-prompts.md`
+- [X] T057 [US4] Créer `Cli/Commands/DemoCommand.cs` : `run` sur l'annexe 3, puis cas d'erreur de `data/invalid/`, chacun comparé à son code attendu ; pause transmise à `RunCommand` en paramètre C# ; recherche de `data/` selon research.md R11
+- [X] T058 [P] [US4] Écrire `README.md` (EN-06) : prérequis, procédure de test en local, commande unique de démo, commandes et options, tableau des codes de sortie
+- [X] T059 [US4] Rétablir l'étape « Démo (fumée) » avec `demo --delay-ms 0` dans `.github/workflows/ci.yml`
+- [X] T060 [US4] Relire `docs/notes-algo.md` (toutes les fonctions publiques y figurent) et mettre à jour `docs/ia/journal-prompts.md`
 - [ ] T061 [US4] Faire valider par Nicolas la lisibilité de la démo (SC-008) et le README sur une machine propre, en suivant `specs/001-edge-engine/quickstart.md`
 
 **Checkpoint PR 5**

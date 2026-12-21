@@ -3,7 +3,30 @@
 Nicolas tranche chaque point. Aucun agent ne code une option avant sa décision (principe I de la
 constitution).
 
-Aucune décision en attente.
+## D16. Où la démo laisse-t-elle `daily_score.json` ?
+
+Rien ne le précise. En attendant, la démo écrit dans un dossier temporaire, supprimé à la fin : elle ne peut
+donc écraser aucun vrai score.
+
+| Option | Coût | Risque | Effet sur la démo |
+|---|---|---|---|
+| A. Dossier temporaire (comportement actuel) | aucun | aucun | Le score s'affiche à l'écran, mais aucun fichier à ouvrir |
+| B. Dossier courant, pour le cas normal seulement | faible | remplace un score déjà présent | Le fichier peut être ouvert en vidéo juste après (exigence EN-05) |
+| C. Afficher aussi le contenu du fichier à l'écran | faible | sortie plus longue | Le contenu est visible sans ouvrir de fichier |
+
+Recommandation : B. En attendant, la commande `run` du README écrit le fichier dans le dossier courant.
+
+## D17. Faut-il une pause entre les erreurs provoquées de la démo ?
+
+La spécification prévoit une pause seulement entre deux points GPS. Les 13 erreurs s'affichent donc d'un coup.
+
+| Option | Coût | Risque | Effet sur la démo |
+|---|---|---|---|
+| A. Aucune pause (comportement actuel) | aucun | difficile à suivre en vidéo | Il faut remonter dans le terminal pour commenter |
+| B. Même pause `--delay-ms` avant chaque erreur | faible, FR-024 à compléter | aucun | Environ 13 s de plus, chaque erreur se lit |
+| C. Attendre une touche avant chaque erreur | moyen | bloque si personne n'appuie, contraire à « sans autre action » | Rythme libre |
+
+Recommandation : B.
 
 # Décisions prises
 

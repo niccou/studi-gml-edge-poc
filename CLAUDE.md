@@ -18,6 +18,7 @@ Proof of concept of an offline engine for a truck tablet, in C# / .NET 10. `GmlE
 dotnet format GmlEdge.slnx --verify-no-changes
 dotnet build GmlEdge.slnx -c Release -warnaserror
 dotnet test GmlEdge.slnx --no-build -c Release
+dotnet run --project src/GmlEdge.Cli -c Release -- demo --delay-ms 0
 dotnet test GmlEdge.slnx --no-build -c Release --filter "FullyQualifiedName~ZoneReaderTests"   # one class
 ```
 

@@ -11,7 +11,7 @@ namespace GmlEdge.Cli;
 public sealed class ConsoleReporter(
     TextWriter output,
     TextWriter error,
-    bool isQuiet,
+    bool isQuiet = false,
     int delayMs = 0,
     Func<int, Task>? pause = null)
 {
