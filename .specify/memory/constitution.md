@@ -43,8 +43,9 @@ Les neuf principes ci-dessous sont non négociables.
 ### V. Tests d'abord
 
 - Chaque comportement DOIT avoir un test unitaire automatisé, écrit avant ou avec le code.
-- Chaque exigence de l'énoncé DOIT avoir au moins un test d'acceptation, qui la cite et vérifie le
-  résultat attendu sur l'application complète.
+- Chaque exigence de l'énoncé DOIT avoir au moins un test d'acceptation automatisé, qui la cite
+  et vérifie le résultat attendu sur l'application complète. Seules les mesures sur la tablette
+  réelle peuvent rester manuelles ; leur résultat est alors documenté.
 - Chaque test d'acceptation DOIT suivre un scénario de test écrit : situation de départ, action,
   résultat attendu.
 - Les tests automatisés DOIVENT couvrir au moins 80 % des lignes de code de l'application. Le taux
@@ -105,4 +106,4 @@ Les neuf principes ci-dessous sont non négociables.
 - `/speckit-analyze` et la relecture de chaque PR DOIVENT vérifier la conformité à cette
   constitution.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
+**Version**: 1.3.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
