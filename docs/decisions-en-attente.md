@@ -18,6 +18,34 @@ Aucune décision en attente.
 | D7. Horodatages de l'accéléromètre et date du score | A : secondes Unix, décimales acceptées ; date tirée de ce fichier, en temps universel. Un horodatage qui recule est une ligne invalide | 2026-12-21 |
 | D8. Ancien `daily_score.json` | A : supprimé au début du traitement Safety. Suppression impossible : erreur bloquante du module Safety, avec un message clair | 2026-12-21 |
 
+Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--delay-ms`, codes de sortie,
+`generate`) sont dans la section « Clarifications » de `specs/001-edge-engine/spec.md`.
+
+## Contraintes décidées pour le plan
+
+- L'option `--delay-ms` remplace toute notion de « vitesse de démo » (`--speed`).
+- La pause est seulement dans l'affichage (`Cli`), jamais dans les moteurs (`Core`).
+- Structure confirmée : `GmlEdge.slnx`, `src/GmlEdge.Core`, `src/GmlEdge.Cli`, `tests/GmlEdge.Tests`
+  avec xUnit.
+- Options des commandes :
+
+  | Commande | Options |
+  |---|---|
+  | `zfe` | `--polygon`, `--gps`, `--quiet` |
+  | `safety` | `--input`, `--gps` (facultative), `--output`, `--quiet` |
+  | `run` | `--polygon`, `--gps`, `--input`, `--output`, `--quiet` |
+
+- `--quiet` masque le défilement des points et des mesures, jamais les alertes ni les erreurs.
+- `generate` : `--seed` vaut 42 et `--brakings` 12 par défaut.
+- Intégration continue :
+  - `ci.yml`, `release.yml` et `dependabot.yml` entrent avec la première pull request de code, qui
+    doit être verte ;
+  - l'étape de démo (`demo --delay-ms 0`) et le job mémoire entrent avec les pull requests qui
+    livrent ces commandes, sans jamais laisser un test désactivé ;
+  - le job mémoire vérifie que `safety` trouve exactement 12 freinages ;
+  - la couverture échoue sous 80 % des lignes de l'application, `Core` et `Cli` (principe V), lues
+    dans le rapport Cobertura, sans nouvelle dépendance.
+
 ## Note sur D2
 
 Constat sur `data/accelerometer_data.csv` : les horodatages augmentent de 1 par ligne. Lus comme des
