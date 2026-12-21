@@ -15,14 +15,14 @@ violents et score du jour).
 ### Session 2026-12-21
 
 - Q: Combien de freinages compter quand un camion freine fort sans relâcher pendant plus de
-  2 secondes ? → A: Un seul, quelle que soit la durée. Un nouveau freinage exige un retour au-dessus
-  du seuil et 2 000 ms écoulées depuis le début du freinage compté précédent.
+  2 secondes ? → A: Un seul, quelle que soit la durée. Un nouveau freinage exige un retour au seuil
+  ou au-dessus et 2 000 ms écoulées depuis le début du freinage compté précédent.
 - Q: Quel instant et quelle valeur enregistrer pour chaque freinage ? → A: L'instant du début et la
   valeur filtrée la plus négative de l'événement, second coup de frein regroupé compris. Message
   affiché dès le début, événement enregistré à la fin, y compris si le fichier se termine avant.
 - Q: À quel rythme la trace GPS défile-t-elle pendant la démo ? → A: Avec une pause paramétrable entre
-  deux points, par l'option `--delay-ms` : 1 000 par défaut dans `demo`, 0 (aucune pause) dans les
-  autres commandes et dans les tests. La pause concerne seulement l'affichage.
+  deux points, par l'option `--delay-ms` : 1 000 par défaut dans `demo`, 0 (aucune pause) dans
+  `zfe` et dans les tests. Les autres commandes n'ont pas cette option. La pause concerne seulement l'affichage.
 - Q: Quels codes de sortie renvoyer quand un module échoue ? → A: 0 succès, 1 commande ou paramètre
   invalide ou erreur imprévue, 2 échec ZFE, 3 échec Safety, 4 échec des deux. Détail en FR-017.
 - Q: Que doit produire la commande `generate` ? → A: Un fichier d'accéléromètre et une trace GPS aux
@@ -80,13 +80,13 @@ comparer le nombre de freinages au résultat attendu.
 
 **Acceptance Scenarios**:
 
-1. **Given** le seuil par défaut, **When** l'accélération filtrée sur l'axe Y atteint -2,5 m/s² ou
-   moins, **Then** un freinage violent est affiché et compté.
+1. **Given** le seuil par défaut, **When** l'accélération filtrée sur l'axe Y vaut -2,51 m/s², **Then**
+   un freinage violent est affiché et compté ; à -2,50 m/s² exactement, aucun n'est compté.
 2. **Given** les paramètres par défaut, **When** deux coups de frein débutent à moins de 2 s d'écart,
    **Then** un seul freinage est compté, même si le second se prolonge au-delà des 2 s.
 3. **Given** les paramètres par défaut, **When** deux freinages de 1 s ont des débuts espacés de 4 s,
    **Then** deux freinages sont comptés.
-4. **Given** une secousse isolée dont la moyenne glissante reste au-dessus du seuil, **When** elle
+4. **Given** une secousse isolée dont la moyenne glissante ne passe pas sous le seuil, **When** elle
    est traitée, **Then** aucun freinage n'est compté.
 5. **Given** un fichier à 100 mesures par seconde, avec des horodatages décimaux, **When** la moyenne
    glissante est calculée, **Then** la fenêtre de 300 ms couvre 300 ms de mesures, et non une seconde
@@ -124,8 +124,9 @@ vérifier le contenu du fichier.
 
 1. **Given** 3 freinages violents et 150 km parcourus, **When** le score est calculé, **Then** il
    vaut 2 freinages pour 100 km.
-2. **Given** une distance nulle, **When** le score est calculé, **Then** il est absent (`null`), le
-   nombre de freinages est conservé et le traitement réussit.
+2. **Given** une distance de 0,99 km, **When** le score est calculé, **Then** il est absent (`null`), la
+   distance et le nombre de freinages sont écrits, un avertissement s'affiche et le code de sortie
+   est 0 ; à 1,00 km, le score est calculé.
 3. **Given** une trace GPS lisible mais avec moins de deux points valides, **When** le score est
    calculé, **Then** la distance et le score sont absents (`null`), sans erreur sur le module Safety.
 4. **Given** les données de l'annexe 3 et les paramètres par défaut, **When** le fichier est écrit,
@@ -142,9 +143,12 @@ vérifier le contenu du fichier.
    clair nomme le fichier, le module Safety s'arrête, le module ZFE va au bout et le code de sortie
    est 3.
 9. **Given** aucun freinage violent, **When** le fichier est écrit, **Then** la liste est vide et le
-   score vaut 0 si la distance est connue et non nulle.
+   score vaut 0 si la distance est d'au moins 1 km.
 10. **Given** la commande `safety` sans `--gps`, **When** elle est lancée, **Then** le fichier est écrit
     avec la distance et le score à `null`, et le code de sortie est 0.
+11. **Given** une trace GPS corrompue au milieu, **When** `run` est lancé, **Then** les alertes déjà
+    affichées restent, le module ZFE est en échec, la distance et le score valent `null` et le code de
+    sortie est 2.
 
 ---
 
@@ -186,11 +190,17 @@ trois séquences s'affichent.
   concerné s'arrête (FR-018).
 - **Point GPS invalide** (coordonnée absente, non numérique ou hors limites) : ignoré, signalé et
   compté ; l'état dedans/dehors ne change pas.
+- **Polygone avec un sommet invalide** : polygone refusé, car l'ignorer changerait la forme de la zone.
+- **Polygone non fermé** : fermé automatiquement, avec un avertissement.
 - **Ligne d'accéléromètre corrompue** : ignorée, signalée et comptée ; le traitement continue.
+- **Valeur absurde** : une accélération hors de ±200 m/s² ou un horodatage hors des dates représentables
+  rend la ligne invalide.
+- **En-tête d'accéléromètre absent ou différent** : fichier illisible (FR-018). Seuls les espaces, la
+  casse et la marque d'encodage UTF-8 en début de fichier sont tolérés.
 - **Horodatage d'accéléromètre qui recule** : ligne invalide, donc ignorée, signalée et comptée. Un
   horodatage égal au précédent est accepté.
 - **Aucune ligne d'accéléromètre exploitable** : fichier considéré comme illisible (FR-018).
-- **Paramètre invalide** (seuil positif, fenêtre, période ou pause négative) : refusé avant tout
+- **Paramètre invalide** (seuil positif ou nul, fenêtre, période ou pause négative) : refusé avant tout
   traitement, avec le code 1.
 - **Écriture du score impossible** : message clair et échec du module Safety.
 
@@ -208,7 +218,8 @@ trois séquences s'affichent.
   dedans, dès le traitement du point concerné.
 - **FR-004**: Le système DOIT afficher un message distinct à chaque passage dedans → dehors.
 - **FR-005**: Le système DOIT afficher `[WARN ZFE]`, distinct de `[ALERT ZFE]`, quand le camion est
-  hors de la zone et à moins de 500 m du bord le plus proche du polygone.
+  hors de la zone et à moins de 500 m du bord le plus proche du polygone. Cette distance est
+  paramétrable.
   Elle s'affiche une seule fois par approche et jamais à la sortie. Elle est réarmée quand le camion
   est dehors, à 500 m ou plus.
 
@@ -219,14 +230,14 @@ trois séquences s'affichent.
   `1678880000.01`).
 - **FR-007**: Le système DOIT atténuer le bruit de l'axe Y par une moyenne glissante sur une fenêtre
   exprimée en millisecondes.
-- **FR-008**: Le système DOIT détecter un freinage violent quand la valeur filtrée est inférieure ou
-  égale au seuil, fixé par défaut à -2,5 m/s².
+- **FR-008**: Le système DOIT détecter un freinage violent quand la valeur filtrée est strictement
+  inférieure au seuil, fixé par défaut à -2,5 m/s² (énoncé : « valeur < -2.5 »).
 - **FR-009**: Le système DOIT compter un freinage continu une seule fois, quelle que soit sa durée. Un
-  freinage débute quand la valeur filtrée passe d'au-dessus du seuil à une valeur inférieure ou égale
-  au seuil, ou dès la première mesure si elle est déjà à ce niveau. Il n'est compté que si la période réfractaire est écoulée depuis le début du freinage
-  compté précédent.
+  freinage débute quand la valeur filtrée passe sous le seuil alors que la précédente était égale ou
+  supérieure au seuil, ou dès la première mesure si elle est déjà sous le seuil. Il n'est compté que si
+  la période réfractaire est écoulée depuis le début du freinage compté précédent.
 - **FR-023**: Le système DOIT afficher un freinage dès son début et l'enregistrer dans la liste quand
-  l'événement est terminé : valeur repassée au-dessus du seuil et période réfractaire écoulée, début
+  l'événement est terminé : valeur revenue au seuil ou au-dessus et période réfractaire écoulée, début
   d'un nouveau freinage compté, ou fin du fichier.
 - **FR-010**: Le seuil, la fenêtre et la période réfractaire DOIVENT être paramétrables sans
   modifier le code. Par défaut, la fenêtre vaut 300 ms et la période réfractaire 2 000 ms. Une
@@ -239,8 +250,9 @@ trois séquences s'affichent.
 - **FR-012**: Le système DOIT calculer le score ainsi : freinages violents ÷ distance en km × 100.
   Un score plus bas indique une conduite plus sûre.
 - **FR-013**: Le score DOIT être `null` si la trace GPS n'est pas fournie, si elle est absente ou
-  illisible, si elle a moins de deux points valides, ou si la distance est nulle. Seule une trace
-  demandée mais absente ou illisible est une erreur (FR-018).
+  illisible, si elle a moins de deux points valides, ou si la distance est inférieure à 1 km. Dans ce
+  dernier cas, la distance et le nombre de freinages sont écrits, avec un avertissement et le code 0.
+  Seule une trace demandée mais absente ou illisible est une erreur (FR-018).
 - **FR-014**: Le système DOIT écrire le résultat dans `daily_score.json`, avec : la
   date, la distance en km, le nombre de freinages violents, le score pour 100 km, les paramètres
   utilisés (seuil, fenêtre, période réfractaire), le nombre de lignes lues, le nombre de lignes
@@ -271,10 +283,12 @@ trois séquences s'affichent.
   renvoie 0 ou 1.
 - **FR-018**: Une erreur bloquante DOIT arrêter seulement le module concerné. Le programme affiche un
   message clair, termine l'autre module, puis renvoie le code prévu par FR-017 :
-  - polygone absent, illisible ou de moins de 3 sommets distincts : pas de détection ZFE, le module
+  - polygone absent, illisible, avec un sommet invalide ou de moins de 3 sommets distincts : pas de détection ZFE, le module
     Safety continue ;
   - trace GPS absente ou illisible : pas de détection ZFE ; le module Safety compte les freinages et
-    écrit `daily_score.json` avec la distance et le score à `null`. La commande `run` renvoie 2 ; la
+    écrit `daily_score.json` avec la distance et le score à `null`. Une trace corrompue au milieu est
+    illisible : les alertes déjà affichées restent, et aucune distance partielle n'est écrite. La
+    commande `run` renvoie 2 ; la
     commande `safety` avec un fichier `--gps` inutilisable renvoie 3 ;
   - accéléromètre absent, illisible ou sans aucune ligne valide : aucun `daily_score.json` n'est
     écrit, le module ZFE continue ;
@@ -290,7 +304,8 @@ trois séquences s'affichent.
   aller jusqu'au bout. Chaque erreur provoquée exprès DOIT être annoncée à l'écran. La commande
   renvoie 0 si tout s'est passé comme prévu, 1 sinon.
 - **FR-024**: L'option `--delay-ms` DOIT fixer la pause entre deux points GPS affichés : 1 000 ms par
-  défaut dans la commande `demo`, 0 dans les autres commandes ; 0 signifie aucune pause. L'alerte
+  défaut dans la commande `demo`, 0 dans la commande `zfe` ; 0 signifie aucune pause. Les autres
+  commandes n'ont pas cette option et ne font aucune pause. L'alerte
   DOIT s'afficher dès que le point est traité, avant la pause suivante. La pause NE DOIT PAS faire
   partie des calculs des modules.
 - **FR-022**: Chaque type de message (information, pré-alerte, alerte, erreur) DOIT être
@@ -301,8 +316,10 @@ trois séquences s'affichent.
 - **FR-026**: La commande `generate` DOIT écrire un fichier d'accéléromètre (`--accel-out`) et une
   trace GPS (`--gps-out`), selon la durée en heures (`--hours`), la fréquence (`--hz`), le nombre de
   freinages (`--brakings`), le nombre de points GPS (`--gps-points`) et la graine aléatoire
-  (`--seed`). Par défaut, la graine vaut 42 et le nombre de freinages 12. Les mêmes paramètres DOIVENT produire des fichiers identiques. L'écriture se fait en
-  flux.
+  (`--seed`). Par défaut, la graine vaut 42 et le nombre de freinages 12. Les mêmes paramètres DOIVENT
+  produire des fichiers identiques. L'écriture se fait en flux. Une fréquence sous 20 mesures par
+  seconde ou une durée de moins de 10 s par freinage DOIT être refusée avec le code 1 et un message qui
+  donne les valeurs minimales.
 - **FR-027**: Le fichier d'accéléromètre généré DOIT contenir un bruit de vibration, le nombre demandé
   de freinages de 1 à 2 s, espacés de plus de 2 s, et des pointes isolées d'une seule mesure sous
   -2,5 m/s² (nids-de-poule).
@@ -341,6 +358,8 @@ trois séquences s'affichent.
 
 ## Assumptions
 
+- Le POC (preuve de concept) valide les algorithmes sur PC, pas sur la tablette Android. Détail dans
+  `docs/notes-algo.md`.
 - La structure des trois fichiers d'entrée est celle de l'annexe 3, copiée dans `data/`.
 - La trace GPS n'a pas de date ; elle est supposée du même jour que le fichier d'accéléromètre.
 - Avec une mesure par seconde, la fenêtre de 300 ms ne lisse pas les données de l'annexe 3. L'effet
