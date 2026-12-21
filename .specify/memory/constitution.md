@@ -1,50 +1,108 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitution de la preuve de concept « moteur autonome Edge » de GreenMove Logistics
+
+Examen Studi, bloc 2. Auteur et seul décideur : Nicolas Cousin. Les agents d'intelligence
+artificielle (IA) sont des assistants.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+Les neuf principes ci-dessous sont non négociables.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### I. Auteur humain
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- Nicolas tranche toute décision d'architecture, de format ou de règle métier.
+- Un agent qui rencontre un choix non tranché DOIT proposer 2 ou 3 options (coût, risque, effet sur
+  la démo) dans `docs/decisions-en-attente.md` et s'arrêter sur ce point.
+- Un agent NE DOIT JAMAIS coder une option « au cas où ».
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Une pull request par module
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Chaque module ou lot cohérent fait l'objet d'une pull request (PR), sans limite de lignes.
+- Aucun push direct sur `main`. Seul Nicolas fusionne.
+- Chaque PR DOIT contenir :
+  - **Quoi** ;
+  - **Pourquoi**, avec l'exigence de l'énoncé citée ;
+  - **Comment vérifier**, avec les commandes exactes ;
+  - **À comprendre**, en 3 à 5 points clés ;
+  - **Choix ouverts** ;
+  - les fichiers à relire en priorité.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. Contraintes matérielles de la tablette Zebra ET40
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Le pic mémoire de l'application DOIT rester sous 150 Mo ; il est mesuré et documenté.
+- Aucun algorithme en O(N²) : pas de double boucle sur les mêmes données.
+- Les fichiers DOIVENT être lus en flux ; un gros fichier n'est jamais chargé en entier.
+- La complexité de chaque fonction publique DOIT être notée dans `docs/notes-algo.md`.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. Zéro plantage
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Aucune exception non gérée, quelle que soit l'entrée : fichier absent, JSON (JavaScript Object
+  Notation) invalide, ligne CSV (Comma-Separated Values) corrompue, valeur non numérique.
+- Chaque erreur DOIT produire un message clair et un code de sortie documenté.
+- Les cas d'erreur DOIVENT être testés.
+
+### V. Tests d'abord
+
+- Chaque comportement DOIT avoir un test unitaire automatisé, écrit avant ou avec le code.
+- Chaque exigence de l'énoncé DOIT avoir au moins un test d'acceptation, qui la cite et vérifie le
+  résultat attendu sur l'application complète.
+- Chaque test d'acceptation DOIT suivre un scénario de test écrit : situation de départ, action,
+  résultat attendu.
+- Les tests automatisés DOIVENT couvrir au moins 80 % des lignes de code de l'application. Le taux
+  est mesuré et indiqué dans chaque PR.
+- Les données de l'annexe 3 de l'énoncé DOIVENT être recopiées à l'identique et servir de tests de
+  référence.
+- Un algorithme NE DOIT JAMAIS être modifié pour coller à une valeur « expected » fausse : l'écart
+  est documenté.
+
+### VI. Code lisible sans commentaire
+
+- Les noms DOIVENT être explicites et les fonctions courtes.
+- Les commentaires expliquent le pourquoi, jamais le quoi.
+- Toute fonction publique DOIT avoir une documentation XML (Extensible Markup Language) qui cite
+  l'exigence servie.
+
+### VII. Démontrable
+
+- Une commande unique DOIT lancer la démo de la vidéo : alerte de zone à faibles émissions (ZFE) en
+  direct, freinage détecté, erreurs gérées.
+- Le README DOIT permettre de tout lancer sur une machine propre.
+
+### VIII. Traçabilité de l'IA
+
+- `docs/ia/journal-prompts.md` DOIT être tenu à jour à chaque échange significatif : date, tâche,
+  outil et version, demande, résultat, décision de Nicolas.
+- Aucun agent NE DOIT rédiger de texte destiné à la copie d'examen.
+
+### IX. Sécurité et dépendances
+
+- Aucun secret dans le dépôt.
+- Seules les versions à support long terme (LTS, Long-Term Support) sont utilisées.
+- Toute nouvelle dépendance DOIT être justifiée dans la PR.
+
+## Langue et rédaction
+
+- Code et commits en anglais.
+- Documentation, PR et journal en français.
+- Les sigles DOIVENT être écrits en toutes lettres à leur première apparition.
+
+## Documents de référence
+
+| Document | Contenu | Principe |
+|---|---|---|
+| `docs/decisions-en-attente.md` | Choix non tranchés et leurs options | I |
+| `docs/notes-algo.md` | Complexité de chaque fonction publique | III |
+| `docs/ia/journal-prompts.md` | Journal des échanges avec les agents | VIII |
+| `README` | Lancement complet sur une machine propre | VII |
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Cette constitution prime sur la spec, le plan et les tâches.
+- Seul Nicolas peut la modifier. Un agent ne l'édite que sur sa demande explicite.
+- Chaque modification met à jour la version et la date ci-dessous, selon le versionnage sémantique :
+  - MAJEURE : principe supprimé ou redéfini de façon incompatible ;
+  - MINEURE : principe ou section ajouté, ou règle étendue ;
+  - CORRECTIF : clarification ou correction de forme.
+- `/speckit-analyze` et la relecture de chaque PR DOIVENT vérifier la conformité à cette
+  constitution.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.2.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
