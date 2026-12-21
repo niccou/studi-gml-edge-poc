@@ -11,3 +11,7 @@ constitution).
   que sur une mesure. Une pointe isolée peut alors être comptée comme un freinage.
 - **Camion qui longe le bord de la zone** : à cause de l'imprécision du GPS (Global Positioning System),
   il peut entrer et sortir plusieurs fois, donc déclencher plusieurs alertes.
+- **Pas de mesure sur la tablette** : la Zebra ET40 est sous Android (annexe 1 de l'énoncé : « Accès : API
+  Android (Natif) »). Le POC (preuve de concept) valide les algorithmes sur PC, pas sur la tablette.
+  `GmlEdge.Core` n'a ni console ni accès fichier : il est donc conçu pour être réutilisé dans une application
+  .NET pour Android. La mémoire et le temps restent à mesurer sur la vraie tablette.

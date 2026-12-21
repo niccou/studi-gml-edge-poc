@@ -14,16 +14,19 @@ valide. Le champ `expected` de l'annexe 3 est ignoré par le moteur et lu seulem
 
 | Champ | Règle |
 |---|---|
-| Sommets | au moins 3 distincts ; le dernier peut répéter le premier |
-| Boîte englobante | calculée une fois à la création |
+| `Vertices` | sommets : au moins 3 distincts ; le dernier peut répéter le premier |
+| `BoundingBox` | boîte englobante, calculée une fois à la création |
 
 Un sommet invalide rend le polygone inutilisable. Un polygone non fermé est fermé automatiquement, avec
 un avertissement.
 
 ## ZoneMonitor
 
-- **État** : `Far`, `Approaching`, `Inside` ; `Far` au départ.
-- **Événement rendu pour chaque point** : `None`, `Approach`, `Entry`, `Exit`.
+| Champ | Règle |
+|---|---|
+| `State` | état : `Far`, `Approaching` ou `Inside` ; `Far` au départ |
+| `Event` | événement rendu pour chaque point : `None`, `Approach`, `Entry` ou `Exit` |
+
 - **Transitions** : tableau du [plan](./plan.md#module-zfe).
 - Un point invalide n'est pas transmis : l'état ne change pas.
 
@@ -56,10 +59,10 @@ Cycle : ouvert au franchissement, signalé aussitôt, enregistré quand il se te
 | `DistanceKm` | `null` si la trace n'est pas fournie, est inutilisable ou a moins de deux points valides |
 | `HarshBrakingCount` | nombre d'événements |
 | `HarshBrakingPer100Km` | freinages ÷ distance × 100, calculé avant arrondi ; `null` si la distance est `null` ou inférieure à 1 km |
-| Paramètres | seuil, fenêtre, période réfractaire |
+| `Parameters` | seuil, fenêtre, période réfractaire |
 | `RowsRead` | lignes de données lues, valides ou non, sans l'en-tête ni les lignes vides |
 | `RowsIgnored` | lignes invalides |
-| Événements | liste des `BrakingEvent`, dans l'ordre |
+| `Events` | liste des `BrakingEvent`, dans l'ordre |
 
 Sous 1 km, la distance et le nombre de freinages sont quand même écrits, avec un avertissement. La limite
 est comparée à la distance avant arrondi.

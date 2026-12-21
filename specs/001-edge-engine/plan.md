@@ -20,7 +20,9 @@ les pauses dans l'application console (`Cli`). Toutes les données sont lues en 
 **Testing**: xUnit 2.9.3, `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, `coverlet.collector`,
 aux versions du modèle `dotnet new xunit` du SDK 10
 
-**Target Platform**: Windows, Linux et macOS, comme prévu par `release.yml`
+**Target Platform**: PC sous Windows, Linux ou macOS, comme prévu par `release.yml`. La tablette Zebra ET40
+est sous Android : `Core`, sans console ni accès fichier, est conçu pour être réutilisé dans une
+application .NET pour Android
 
 **Project Type**: application console avec une bibliothèque
 
@@ -165,11 +167,14 @@ N : points ou mesures. V : sommets. B : freinages.
    corrompue au milieu est inutilisable : la distance partielle est abandonnée.
 4. Renvoyer le code : ZFE seul 2, Safety seul 3, les deux 4.
 
+`demo` appelle `RunCommand` directement en C# et lui transmet la pause en paramètre. La commande `run` n'a
+pas d'option `--delay-ms` : elle transmet toujours 0.
+
 ## Découpage en pull requests
 
 | PR | Contenu | Intégration continue |
 |---|---|---|
-| 1 | Squelette, lecture des trois fichiers, options et codes de sortie, `data/invalid/` | `ci.yml` sans démo ni job mémoire, `release.yml`, `dependabot.yml` |
+| 1 | Squelette, lecture des trois fichiers, options et codes de sortie, `data/invalid/` | déjà dans `main` ; retire la démo et le job mémoire de `ci.yml`, et remet la CI au vert |
 | 2 | Module ZFE et commande `zfe` | inchangée |
 | 3 | Module Safety, score et commande `safety` | inchangée |
 | 4 | Commandes `run` et `generate`, mesure mémoire | ajoute le job mémoire et les 12 freinages |

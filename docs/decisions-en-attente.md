@@ -47,8 +47,9 @@ Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--del
 - `--quiet` masque le défilement des points et des mesures, jamais les alertes ni les erreurs.
 - `generate` : `--seed` vaut 42 et `--brakings` 12 par défaut.
 - Intégration continue :
-  - `ci.yml`, `release.yml` et `dependabot.yml` entrent avec la première pull request de code, qui
-    doit être verte ;
+  - `ci.yml`, `release.yml` et `dependabot.yml` sont entrés dans `main` avec la pull request n° 2. La CI
+    (intégration continue) est rouge jusqu'à la première pull request de code, qui doit la remettre au
+    vert ;
   - l'étape de démo (`demo --delay-ms 0`) et le job mémoire entrent avec les pull requests qui
     livrent ces commandes, sans jamais laisser un test désactivé ;
   - le job mémoire vérifie que `safety` trouve exactement 12 freinages ;

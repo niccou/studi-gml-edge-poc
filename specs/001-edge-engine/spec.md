@@ -21,8 +21,8 @@ violents et score du jour).
   valeur filtrée la plus négative de l'événement, second coup de frein regroupé compris. Message
   affiché dès le début, événement enregistré à la fin, y compris si le fichier se termine avant.
 - Q: À quel rythme la trace GPS défile-t-elle pendant la démo ? → A: Avec une pause paramétrable entre
-  deux points, par l'option `--delay-ms` : 1 000 par défaut dans `demo`, 0 (aucune pause) dans les
-  autres commandes et dans les tests. La pause concerne seulement l'affichage.
+  deux points, par l'option `--delay-ms` : 1 000 par défaut dans `demo`, 0 (aucune pause) dans
+  `zfe` et dans les tests. Les autres commandes n'ont pas cette option. La pause concerne seulement l'affichage.
 - Q: Quels codes de sortie renvoyer quand un module échoue ? → A: 0 succès, 1 commande ou paramètre
   invalide ou erreur imprévue, 2 échec ZFE, 3 échec Safety, 4 échec des deux. Détail en FR-017.
 - Q: Que doit produire la commande `generate` ? → A: Un fichier d'accéléromètre et une trace GPS aux
@@ -200,7 +200,7 @@ trois séquences s'affichent.
 - **Horodatage d'accéléromètre qui recule** : ligne invalide, donc ignorée, signalée et comptée. Un
   horodatage égal au précédent est accepté.
 - **Aucune ligne d'accéléromètre exploitable** : fichier considéré comme illisible (FR-018).
-- **Paramètre invalide** (seuil positif, fenêtre, période ou pause négative) : refusé avant tout
+- **Paramètre invalide** (seuil positif ou nul, fenêtre, période ou pause négative) : refusé avant tout
   traitement, avec le code 1.
 - **Écriture du score impossible** : message clair et échec du module Safety.
 
@@ -304,7 +304,8 @@ trois séquences s'affichent.
   aller jusqu'au bout. Chaque erreur provoquée exprès DOIT être annoncée à l'écran. La commande
   renvoie 0 si tout s'est passé comme prévu, 1 sinon.
 - **FR-024**: L'option `--delay-ms` DOIT fixer la pause entre deux points GPS affichés : 1 000 ms par
-  défaut dans la commande `demo`, 0 dans les autres commandes ; 0 signifie aucune pause. L'alerte
+  défaut dans la commande `demo`, 0 dans la commande `zfe` ; 0 signifie aucune pause. Les autres
+  commandes n'ont pas cette option et ne font aucune pause. L'alerte
   DOIT s'afficher dès que le point est traité, avant la pause suivante. La pause NE DOIT PAS faire
   partie des calculs des modules.
 - **FR-022**: Chaque type de message (information, pré-alerte, alerte, erreur) DOIT être
@@ -357,6 +358,8 @@ trois séquences s'affichent.
 
 ## Assumptions
 
+- Le POC (preuve de concept) valide les algorithmes sur PC, pas sur la tablette Android. Détail dans
+  `docs/notes-algo.md`.
 - La structure des trois fichiers d'entrée est celle de l'annexe 3, copiée dans `data/`.
 - La trace GPS n'a pas de date ; elle est supposée du même jour que le fichier d'accéléromètre.
 - Avec une mesure par seconde, la fenêtre de 300 ms ne lisse pas les données de l'annexe 3. L'effet

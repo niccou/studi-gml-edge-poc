@@ -68,4 +68,4 @@ lecture, écriture ou suppression de fichier.
 | `[ERROR]` | erreur bloquante, avec le fichier et la cause | erreur | non |
 
 Le texte des messages est en français. La pause a lieu après l'affichage d'un point et de son alerte,
-jamais après le dernier point.
+jamais après le dernier point. Seules `zfe` et `demo` ont l'option `--delay-ms`.
