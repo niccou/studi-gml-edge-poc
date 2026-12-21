@@ -18,9 +18,9 @@ jobs:
       matrix:
         rid: [win-x64, linux-x64, osx-arm64]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -37,7 +37,7 @@ jobs:
           cp -r data README.md out/${{ matrix.rid }}/
           cd out && zip -r ../gml-edge-poc-${{ matrix.rid }}.zip ${{ matrix.rid }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gml-edge-poc-${{ matrix.rid }}
           path: gml-edge-poc-${{ matrix.rid }}.zip
@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: publish
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
