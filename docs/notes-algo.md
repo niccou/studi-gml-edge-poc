@@ -67,7 +67,7 @@ Budget : 150 Mo (annexe 2). Mesures sur 2 880 000 lignes (8 h à 100 mesures par
 | Machine | `safety` | `zfe` |
 |---|---|---|
 | Conteneur de développement, 2026-12-21 | 54 Mo | 51 Mo |
-| Intégration continue GitHub, 2026-12-21 | à mesurer | à mesurer |
+| Intégration continue GitHub, 2026-12-21 | 64 Mo | 55 Mo |
 
 Le job « Budget mémoire 150 Mo » refait la mesure à chaque pull request et échoue au-dessus de 150 Mo.
 
