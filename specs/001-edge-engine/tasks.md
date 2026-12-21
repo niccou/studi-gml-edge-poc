@@ -128,13 +128,13 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 ### Tests for User Story 2
 
-- [ ] T028 [P] [US2] Écrire `Tests/Unit/MovingAverageTests.cs` : fenêtre de 300 ms à 1 et à 100 mesures par seconde, fenêtre de 0 ms, somme exacte après de nombreuses mesures, file limitée à 10 000 mesures avec des horodatages égaux
-- [ ] T029 [P] [US2] Écrire `Tests/Unit/BrakingDetectorTests.cs` : -2,50 = 0 et -2,51 = 1 ; freinage continu de 5 s = 1 ; deux freinages de 1 s aux débuts espacés de 4 s = 2 ; deux coups de frein à moins de 2 s = 1, même si le second se prolonge ; valeur la plus négative du second conservée ; fichier fini en plein freinage = 1 ; pointe isolée à 100 mesures par seconde = 0 ; seuil, fenêtre et période modifiés ; annexe 3 = 1 freinage à l'instant 1678880005, valeur -3,45
+- [X] T028 [P] [US2] Écrire `Tests/Unit/MovingAverageTests.cs` : fenêtre de 300 ms à 1 et à 100 mesures par seconde, fenêtre de 0 ms, somme exacte après de nombreuses mesures, file limitée à 10 000 mesures avec des horodatages égaux
+- [X] T029 [P] [US2] Écrire `Tests/Unit/BrakingDetectorTests.cs` : -2,50 = 0 et -2,51 = 1 ; freinage continu de 5 s = 1 ; deux freinages de 1 s aux débuts espacés de 4 s = 2 ; deux coups de frein à moins de 2 s = 1, même si le second se prolonge ; valeur la plus négative du second conservée ; fichier fini en plein freinage = 1 ; pointe isolée à 100 mesures par seconde = 0 ; seuil, fenêtre et période modifiés ; annexe 3 = 1 freinage à l'instant 1678880005, valeur -3,45
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] Créer `Core/Safety/MovingAverage.cs` : tableau circulaire et somme courante en `decimal`
-- [ ] T031 [US2] Créer `Core/Safety/BrakingEvent.cs` et `Core/Safety/BrakingDetector.cs` selon la règle du plan et data-model.md, `BrakingEvent.Start` et `BrakingEvent.LowestAcceleration`
+- [X] T030 [US2] Créer `Core/Safety/MovingAverage.cs` : tableau circulaire et somme courante en `decimal`
+- [X] T031 [US2] Créer `Core/Safety/BrakingEvent.cs` et `Core/Safety/BrakingDetector.cs` selon la règle du plan et data-model.md, `BrakingEvent.StartMicroseconds` et `BrakingEvent.LowestAcceleration`
 
 **Checkpoint** : la détection est testée sans fichier ni trace GPS.
 
@@ -148,21 +148,21 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Écrire `Tests/Unit/DistanceAccumulatorTests.cs` : annexe 3 = 10,37 km, aucun ou un seul point = distance inconnue, points identiques = 0
-- [ ] T033 [P] [US3] Écrire `Tests/Unit/DailyScoreTests.cs` : 3 freinages et 150 km = 2 ; 0,99 km = `null` ; 1,00 km = score calculé ; annexe 3 = 9,65 ; aucun freinage = 0 ; distance inconnue = `null`
-- [ ] T034 [P] [US3] Écrire `Tests/Unit/DailyScoreWriterTests.cs` : contenu exact de contracts/files.md, `null` présents, arrondis, instant décimal, même résultat avec la culture `fr-FR`
-- [ ] T035 [P] [US3] Écrire `Tests/Unit/ScoreFileTests.cs` : ancien score supprimé, aucun fichier temporaire restant, suppression impossible simulée par un dossier nommé `daily_score.json`, dossier de sortie absent
-- [ ] T036 [P] [US3] Écrire `Tests/Acceptance/SafetyCommandTests.cs` : annexe 3, `--gps` absent = code 0 et `null`, trace inutilisable ou corrompue au milieu = code 3 et `null` sans distance partielle, accéléromètre inutilisable = code 3, ancien score supprimé et aucun nouveau, score impossible à supprimer = code 3, distance sous 1 km = avertissement et code 0, lignes ignorées comptées, freinage affiché dès son début, paramètre invalide = code 1 sans toucher à l'ancien score, écriture impossible = code 3, trace avec moins de deux points valides = code 0 et `null`, plus de 10 000 mesures au même instant = avertissement « file pleine » affiché une seule fois ; cite EN-03, EN-04, EN-05, EN-08, EN-09 et EN-12
+- [X] T032 [P] [US3] Écrire `Tests/Unit/DistanceAccumulatorTests.cs` : annexe 3 = 10,37 km, aucun ou un seul point = distance inconnue, points identiques = 0
+- [X] T033 [P] [US3] Écrire `Tests/Unit/DailyScoreTests.cs` : 3 freinages et 150 km = 2 ; 0,99 km = `null` ; 1,00 km = score calculé ; annexe 3 = 9,65 ; aucun freinage = 0 ; distance inconnue = `null`
+- [X] T034 [P] [US3] Écrire `Tests/Unit/DailyScoreWriterTests.cs` : contenu exact de contracts/files.md, `null` présents, arrondis, instant décimal, même résultat avec la culture `fr-FR`
+- [X] T035 [P] [US3] Écrire `Tests/Unit/ScoreFileTests.cs` : ancien score supprimé, aucun fichier temporaire restant, suppression impossible simulée par un dossier nommé `daily_score.json`, dossier de sortie absent
+- [X] T036 [P] [US3] Écrire `Tests/Acceptance/SafetyCommandTests.cs` : annexe 3, `--gps` absent = code 0 et `null`, trace inutilisable ou corrompue au milieu = code 3 et `null` sans distance partielle, accéléromètre inutilisable = code 3, ancien score supprimé et aucun nouveau, score impossible à supprimer = code 3, distance sous 1 km = avertissement et code 0, lignes ignorées comptées, freinage affiché dès son début, paramètre invalide = code 1 sans toucher à l'ancien score, écriture impossible = code 3, trace avec moins de deux points valides = code 0 et `null`, plus de 10 000 mesures au même instant = avertissement « file pleine » affiché une seule fois ; cite EN-03, EN-04, EN-05, EN-08, EN-09 et EN-12
 
 ### Implementation for User Story 3
 
-- [ ] T037 [P] [US3] Créer `Core/Geo/Haversine.cs` et `Core/Geo/DistanceAccumulator.cs`
-- [ ] T038 [US3] Créer `Core/Safety/DailyScore.cs`, avec la constante `MinimumScoredDistanceKm`, selon data-model.md, `DailyScore.Date`, `DailyScore.DistanceKm`, `DailyScore.HarshBrakingCount`, `DailyScore.HarshBrakingPer100Km`, `DailyScore.Parameters`, `DailyScore.RowsRead`, `DailyScore.RowsIgnored` et `DailyScore.Events`
-- [ ] T039 [US3] Créer `Core/Safety/DailyScoreWriter.cs`, qui écrit dans un flux
-- [ ] T040 [P] [US3] Créer `Cli/ScoreFile.cs` : suppression préalable, fichier temporaire, puis renommage
-- [ ] T041 [US3] Ajouter la distance à `Cli/GpsPass.cs`, abandonnée si la trace est inutilisable
-- [ ] T042 [US3] Créer `Cli/Commands/SafetyCommand.cs` et le brancher dans `Cli/CliApplication.cs`
-- [ ] T043 [US3] Compléter `docs/notes-algo.md` (moyenne O(1) par mesure, mémoire bornée, distance O(N)) et `docs/ia/journal-prompts.md`
+- [X] T037 [P] [US3] Créer `Core/Geo/Haversine.cs` et `Core/Geo/DistanceAccumulator.cs`
+- [X] T038 [US3] Créer `Core/Safety/DailyScore.cs`, avec la constante `MinimumScoredDistanceKm`, selon data-model.md, `DailyScore.Date`, `DailyScore.DistanceKm`, `DailyScore.HarshBrakingCount`, `DailyScore.HarshBrakingPer100Km`, `DailyScore.Parameters`, `DailyScore.RowsRead`, `DailyScore.RowsIgnored` et `DailyScore.Events`
+- [X] T039 [US3] Créer `Core/Safety/DailyScoreWriter.cs`, qui écrit dans un flux
+- [X] T040 [P] [US3] Créer `Cli/ScoreFile.cs` : suppression préalable, fichier temporaire, puis renommage
+- [X] T041 [US3] Ajouter la distance à `Cli/GpsPass.cs`, abandonnée si la trace est inutilisable
+- [X] T042 [US3] Créer `Cli/Commands/SafetyCommand.cs` et le brancher dans `Cli/CliApplication.cs`
+- [X] T043 [US3] Compléter `docs/notes-algo.md` (moyenne O(1) par mesure, mémoire bornée, distance O(N)) et `docs/ia/journal-prompts.md`
 
 **Checkpoint PR 3**
 

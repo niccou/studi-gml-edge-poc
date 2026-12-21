@@ -12,13 +12,16 @@ public sealed class ConsoleReporter(
     TextWriter output,
     TextWriter error,
     bool isQuiet,
-    int delayMs,
-    Func<int, Task> pause)
+    int delayMs = 0,
+    Func<int, Task>? pause = null)
 {
+    /// <summary>False when the points and measures are hidden (EN-07, FR-022). O(1).</summary>
+    public bool ShowsDetails => !isQuiet;
+
     /// <summary>Writes a point or a measure (EN-07, FR-022). O(1).</summary>
     public void Detail(string text)
     {
-        if (!isQuiet)
+        if (ShowsDetails)
         {
             Info(text);
         }
@@ -44,6 +47,9 @@ public sealed class ConsoleReporter(
         }
     }
 
+    /// <summary>Writes the start of a harsh braking (EN-08, FR-023). O(1).</summary>
+    public void Braking(string details) => output.WriteLine($"[BRAKING] Freinage violent : {details}");
+
     /// <summary>Writes a problem that does not stop the module (EN-09, FR-019). O(1).</summary>
     public void Warning(string text) => error.WriteLine($"[WARNING] {text}");
 
@@ -51,5 +57,5 @@ public sealed class ConsoleReporter(
     public void Error(string file, string cause) => error.WriteLine($"[ERROR] {file} : {cause}");
 
     /// <summary>Waits before the next point, if points are displayed (EN-07, FR-024). O(1).</summary>
-    public Task PauseBetweenPointsAsync() => isQuiet || delayMs == 0 ? Task.CompletedTask : pause(delayMs);
+    public Task PauseBetweenPointsAsync() => isQuiet || delayMs == 0 || pause is null ? Task.CompletedTask : pause(delayMs);
 }

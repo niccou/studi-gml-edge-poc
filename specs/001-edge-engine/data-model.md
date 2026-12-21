@@ -46,7 +46,7 @@ de déborder.
 
 | Champ | Règle |
 |---|---|
-| `Start` | instant de la première mesure filtrée strictement sous le seuil |
+| `StartMicroseconds` | instant, en microsecondes Unix, de la première mesure filtrée strictement sous le seuil |
 | `LowestAcceleration` | valeur filtrée la plus négative de l'événement |
 
 Cycle : ouvert au franchissement, signalé aussitôt, enregistré quand il se termine.
