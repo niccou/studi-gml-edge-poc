@@ -4,7 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-The repository holds only development-environment scaffolding: no application code, solution file or tests exist yet. Update this file once the .NET solution is created.
+Proof of concept of an offline engine for a truck tablet, in C# / .NET 10. `GmlEdge.slnx` holds:
+
+- `src/GmlEdge.Core`: pure computations, with no console, pause or file path;
+- `src/GmlEdge.Cli`: files, display, pauses and exit codes;
+- `tests/GmlEdge.Tests`: xUnit, split into `Unit/` and `Acceptance/`.
+
+`data/` holds the reference data of the exam (never edit it) and `data/invalid/` one small file per error case. The rules to follow are in `.specify/memory/constitution.md`; the progress is in `specs/001-edge-engine/tasks.md`.
+
+## Commands
+
+```bash
+dotnet format GmlEdge.slnx --verify-no-changes
+dotnet build GmlEdge.slnx -c Release -warnaserror
+dotnet test GmlEdge.slnx --no-build -c Release
+dotnet test GmlEdge.slnx --no-build -c Release --filter "FullyQualifiedName~ZoneReaderTests"   # one class
+```
 
 ## Environment
 
@@ -17,4 +32,4 @@ The repository holds only development-environment scaffolding: no application co
 ## Workflow
 
 - Spec Kit (`specify`) is installed for spec-driven development. Specs and research notes such as `research.md` are expected to drive design decisions, so look for them before making architectural choices.
-- Code comments in the repo are written in French.
+- C# code, its comments and commits are written in English (constitution). Documentation, pull requests and the comments of scripts and workflows are written in French.

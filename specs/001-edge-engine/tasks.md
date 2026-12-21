@@ -40,11 +40,11 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 **Purpose**: solution qui compile et intégration continue verte
 
-- [ ] T001 Créer `GmlEdge.slnx`, `src/GmlEdge.Core/GmlEdge.Core.csproj`, `src/GmlEdge.Cli/GmlEdge.Cli.csproj` et `tests/GmlEdge.Tests/GmlEdge.Tests.csproj` (net10.0, paquets de test de research.md R9, références de projet Cli → Core et Tests → Core et Cli)
-- [ ] T002 Créer `Directory.Build.props` (Nullable, avertissements en erreurs, documentation XML exigée sauf pour les tests) et `.editorconfig` ; `dotnet format --verify-no-changes` doit réussir
-- [ ] T003 [P] Ajouter `tmp/`, `TestResults/` et `daily_score.json` à `.gitignore`
-- [ ] T004 [P] Retirer de `.github/workflows/ci.yml` l'étape « Démo (fumée) » et le job `memory-budget`, rétablis par T059 et T053 (version complète dans le commit `9ee4ad4`) ; la CI de la PR 1 doit être verte
-- [ ] T005 [P] Écrire à la main les 10 fichiers de `data/invalid/` listés dans contracts/files.md
+- [X] T001 Créer `GmlEdge.slnx`, `src/GmlEdge.Core/GmlEdge.Core.csproj`, `src/GmlEdge.Cli/GmlEdge.Cli.csproj` et `tests/GmlEdge.Tests/GmlEdge.Tests.csproj` (net10.0, paquets de test de research.md R9, références de projet Cli → Core et Tests → Core et Cli)
+- [X] T002 Créer `Directory.Build.props` (Nullable, avertissements en erreurs, documentation XML exigée sauf pour les tests) et `.editorconfig` ; `dotnet format --verify-no-changes` doit réussir
+- [X] T003 [P] Ajouter `tmp/`, `TestResults/` et `daily_score.json` à `.gitignore`
+- [X] T004 [P] Retirer de `.github/workflows/ci.yml` l'étape « Démo (fumée) » et le job `memory-budget`, rétablis par T059 et T053 (version complète dans le commit `8a57291`) ; la CI de la PR 1 doit être verte
+- [X] T005 [P] Écrire à la main les 10 fichiers de `data/invalid/` listés dans contracts/files.md
 
 ---
 
@@ -56,21 +56,21 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 ### Tests de la phase 2
 
-- [ ] T006 [P] Écrire `Tests/Unit/ZoneReaderTests.cs` : annexe 3 lue, fichier vide, JSON invalide, moins de 3 sommets distincts, sommet invalide refusé, polygone non fermé accepté et signalé
-- [ ] T007 [P] Écrire `Tests/Unit/GpsTraceReaderTests.cs` : annexe 3 lue, points invalides rendus comme erreurs sans arrêter la lecture, `1e999` refusé, identifiant ou heure absents acceptés, trace corrompue au milieu qui rend ses premiers points puis échoue, tableau vide accepté
-- [ ] T008 [P] Écrire `Tests/Unit/AccelerometerReaderTests.cs` : annexe 3 lue, en-tête différent refusé, espaces, casse et marque d'encodage UTF-8 tolérés, horodatage décimal, horodatage égal accepté, horodatage qui recule refusé, ±200 accepté et ±200,01 refusé, horodatage hors des dates représentables refusé, lignes vides non comptées, lecture correcte avec la culture `fr-FR`
-- [ ] T009 [P] Écrire `Tests/Unit/CommandLineOptionsTests.cs` : valeurs par défaut et limites de contracts/cli.md, option inconnue, répétée ou sans valeur
-- [ ] T010 [P] Écrire `Tests/Acceptance/CliApplicationTests.cs` : commande absente ou inconnue et paramètre invalide donnent le code 1 avec un message clair ; une erreur imprévue donne le code 1 sans trace technique ; cite EN-09
+- [X] T006 [P] Écrire `Tests/Unit/ZoneReaderTests.cs` : annexe 3 lue, fichier vide, JSON invalide, moins de 3 sommets distincts, sommet invalide refusé, polygone non fermé accepté et signalé
+- [X] T007 [P] Écrire `Tests/Unit/GpsTraceReaderTests.cs` : annexe 3 lue, points invalides rendus comme erreurs sans arrêter la lecture, `1e999` refusé, identifiant ou heure absents acceptés, trace corrompue au milieu qui rend ses premiers points puis échoue, tableau vide accepté
+- [X] T008 [P] Écrire `Tests/Unit/AccelerometerReaderTests.cs` : annexe 3 lue, en-tête différent refusé, espaces, casse et marque d'encodage UTF-8 tolérés, horodatage décimal, horodatage égal accepté, horodatage qui recule refusé, ±200 accepté et ±200,01 refusé, horodatage hors des dates représentables refusé, lignes vides non comptées, lecture correcte avec la culture `fr-FR`
+- [X] T009 [P] Écrire `Tests/Unit/CommandLineOptionsTests.cs` : valeurs par défaut et limites de contracts/cli.md, option inconnue, répétée ou sans valeur
+- [X] T010 [P] Écrire `Tests/Acceptance/CliApplicationTests.cs` : commande absente ou inconnue et paramètre invalide donnent le code 1 avec un message clair ; une erreur imprévue donne le code 1 sans trace technique ; cite EN-09
 
 ### Code de la phase 2
 
-- [ ] T011 [P] Créer `Core/Geo/GeoPoint.cs` selon data-model.md, `GeoPoint.Latitude` et `GeoPoint.Longitude`, et `Core/Input/UnusableInputException.cs`
-- [ ] T012 Créer `Core/Input/ZoneReader.cs`, qui rend les sommets et indique si le polygone a été fermé automatiquement, selon data-model.md, `Zone.Vertices`
-- [ ] T013 [P] Créer `Core/Input/GpsTraceReader.cs` : lecture en flux avec un tampon de 128 octets (research.md R1)
-- [ ] T014 [P] Créer `Core/Safety/AccelerometerMeasure.cs` et `Core/Input/AccelerometerReader.cs` : lecture ligne par ligne, selon data-model.md, `AccelerometerMeasure.TimestampMicroseconds`, `AccelerometerMeasure.X`, `AccelerometerMeasure.Y` et `AccelerometerMeasure.Z`
-- [ ] T015 [P] Créer `Cli/CommandLineOptions.cs` : lecture et contrôle des options avant tout accès aux fichiers
-- [ ] T016 Créer `Cli/ExitCode.cs`, `Cli/CliApplication.cs` (reçoit les arguments et les flux de sortie) et `Cli/Program.cs` (console en UTF-8, dernier filet vers le code 1)
-- [ ] T017 Noter les complexités de lecture dans `docs/notes-algo.md`, mettre à jour `docs/ia/journal-prompts.md` et la section « Current state » de `CLAUDE.md`
+- [X] T011 [P] Créer `Core/Geo/GeoPoint.cs` selon data-model.md, `GeoPoint.Latitude` et `GeoPoint.Longitude`, et `Core/Input/UnusableInputException.cs`
+- [X] T012 Créer `Core/Input/ZoneReader.cs`, qui rend les sommets et indique si le polygone a été fermé automatiquement, selon data-model.md, `Zone.Vertices`
+- [X] T013 [P] Créer `Core/Input/GpsTraceReader.cs` : lecture en flux avec un tampon de 128 octets (research.md R1)
+- [X] T014 [P] Créer `Core/Safety/AccelerometerMeasure.cs` et `Core/Input/AccelerometerReader.cs` : lecture ligne par ligne, selon data-model.md, `AccelerometerMeasure.TimestampMicroseconds`, `AccelerometerMeasure.X`, `AccelerometerMeasure.Y` et `AccelerometerMeasure.Z`
+- [X] T015 [P] Créer `Cli/CommandLineOptions.cs` : lecture et contrôle des options avant tout accès aux fichiers
+- [X] T016 Créer `Cli/ExitCode.cs`, `Cli/CliApplication.cs` (reçoit les arguments et les flux de sortie) et `Cli/Program.cs` (console en UTF-8, dernier filet vers le code 1)
+- [X] T017 Noter les complexités de lecture dans `docs/notes-algo.md`, mettre à jour `docs/ia/journal-prompts.md` et la section « Current state » de `CLAUDE.md`
 
 **Checkpoint PR 1**
 

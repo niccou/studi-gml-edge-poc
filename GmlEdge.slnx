@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GmlEdge.Cli/GmlEdge.Cli.csproj" />
+    <Project Path="src/GmlEdge.Core/GmlEdge.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GmlEdge.Tests/GmlEdge.Tests.csproj" />
+  </Folder>
+</Solution>
