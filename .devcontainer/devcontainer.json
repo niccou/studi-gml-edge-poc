@@ -1,5 +1,3 @@
-// Devcontainer du système IA pour Zammad.
-// Prévu pour tourner sur le VPS : VS Code > Remote-SSH sur le VPS, ouvrir le dépôt, puis "Reopen in Container".
 {
   "name": "studi-gml-edge-poc",
   "dockerComposeFile": "docker-compose.yml",

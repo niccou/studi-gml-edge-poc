@@ -1,12 +1,10 @@
 name: studi-gml-edge-poc
 
-# Le devcontainer tourne sur le daemon Docker ROOTLESS (contexte "rootless"), comme PostgreSQL.
-# Ollama tourne sur le daemon ROOT : aucun réseau Docker commun possible, on passe par l'IP Tailscale.
-
 services:
   app:
     image: mcr.microsoft.com/devcontainers/dotnet:2-10.0-noble # SDK 10 GA (research.md R1), pas la RC
     volumes:
+      - ..:/workspaces/studi-gml-edge-poc:cached
       - nuget-cache:/root/.nuget/packages
       - claude-config:/root/.claude
     command: sleep infinity
