@@ -105,7 +105,10 @@ vérifier le contenu du fichier.
    différent de 0.
 7. **Given** un `daily_score.json` d'un lancement précédent et un accéléromètre inutilisable,
    **When** le moteur est lancé, **Then** l'ancien fichier est supprimé et aucun score ne reste.
-8. **Given** aucun freinage violent, **When** le fichier est écrit, **Then** la liste est vide et le
+8. **Given** un ancien `daily_score.json` verrouillé, **When** le moteur est lancé, **Then** un message
+   clair nomme le fichier, le module Safety s'arrête, le module ZFE va au bout et le code de sortie
+   est différent de 0.
+9. **Given** aucun freinage violent, **When** le fichier est écrit, **Then** la liste est vide et le
    score vaut 0 si la distance est connue et non nulle.
 
 ---
@@ -199,7 +202,8 @@ trois séquences s'affichent.
   ignorées et la liste horodatée des freinages avec leur valeur. Les noms de champs sont en anglais,
   la distance, le score et les valeurs sont arrondis à deux décimales et les dates sont en temps
   universel. La date du score vient du fichier d'accéléromètre. Le `daily_score.json` d'un lancement
-  précédent DOIT être supprimé au début du traitement Safety.
+  précédent DOIT être supprimé au début du traitement Safety ; si la suppression est impossible,
+  c'est une erreur bloquante du module Safety (FR-018).
 
 **Robustesse et démo**
 
@@ -214,7 +218,9 @@ trois séquences s'affichent.
   - trace GPS absente ou illisible : pas de détection ZFE ; le module Safety compte les freinages et
     écrit `daily_score.json` avec la distance et le score à `null` ;
   - accéléromètre absent, illisible ou sans aucune ligne valide : aucun `daily_score.json` n'est
-    écrit, le module ZFE continue.
+    écrit, le module ZFE continue ;
+  - ancien `daily_score.json` impossible à supprimer (fichier verrouillé) : le module Safety
+    s'arrête, le module ZFE continue.
 - **FR-019**: Le système DOIT ignorer, signaler et compter chaque ligne ou point invalide, puis
   afficher les totaux en fin d'exécution.
 - **FR-020**: Le système DOIT lire les données en flux, avec un temps de traitement proportionnel au
@@ -261,5 +267,6 @@ trois séquences s'affichent.
 - Une trace GPS et un fichier d'accéléromètre correspondent à un seul camion et à une seule journée.
 - L'énoncé cite aussi « 2.5G », soit environ 24,5 m/s² : valeur écartée par Nicolas, car
   incohérente avec les données.
+- Un seul score est conservé, celui du dernier lancement. Limite notée dans `docs/notes-algo.md`.
 - Hors périmètre : lecture de vrais capteurs, envoi à l'assureur, calcul du bonus, plusieurs zones,
   interface graphique.

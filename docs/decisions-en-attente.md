@@ -16,7 +16,7 @@ Aucune décision en attente.
 | D5. Point exactement sur un côté | A : il est dans la zone, avec un test explicite | 2026-12-21 |
 | D6. Données invalides | A : lignes et points ignorés, signalés et comptés. Une erreur bloquante arrête seulement le module concerné, l'autre continue ; code de sortie différent de 0 | 2026-12-21 |
 | D7. Horodatages de l'accéléromètre et date du score | A : secondes Unix, décimales acceptées ; date tirée de ce fichier, en temps universel. Un horodatage qui recule est une ligne invalide | 2026-12-21 |
-| D8. Ancien `daily_score.json` | A : supprimé au début du traitement Safety | 2026-12-21 |
+| D8. Ancien `daily_score.json` | A : supprimé au début du traitement Safety. Suppression impossible : erreur bloquante du module Safety, avec un message clair | 2026-12-21 |
 
 ## Note sur D2
 
