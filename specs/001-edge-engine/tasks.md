@@ -185,20 +185,20 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 ### Tests de la phase 6
 
-- [ ] T044 [P] [US3] Écrire `Tests/Acceptance/RunCommandTests.cs` : tableau des situations de contracts/cli.md avec les codes 0, 1, 2, 3 et 4, distance connue même sans polygone, points invalides signalés une seule fois, trace corrompue au milieu = code 2 et `null`, score impossible à supprimer = code 3 et module ZFE terminé ; cite EN-02, EN-03, EN-05 et EN-09
-- [ ] T045 [P] [US2] Écrire `Tests/Unit/AccelerometerGeneratorTests.cs` : même graine = même contenu, nombre de lignes exact, freinages de 1 à 2 s, une pointe isolée par tranche
-- [ ] T046 [P] [US1] Écrire `Tests/Unit/GpsTraceGeneratorTests.cs` : même contenu à paramètres égaux, 1 entrée et 1 sortie avec 10 points comme avec 10 000 (scénario 8 du parcours 1)
-- [ ] T047 [P] [US2] Écrire `Tests/Acceptance/GenerateCommandTests.cs` : `--hours 0.1 --hz 100` donne 12 freinages à 300 ms et 24 à 0 ms ; `--hz 19` ou moins de 10 s par freinage donne le code 1 et les valeurs minimales ; écriture impossible donne le code 1 ; cite EN-04, EN-08 et EN-09
-- [ ] T048 [P] [US2] Écrire `Tests/Acceptance/ScalingTests.cs` : doubler les mesures multiplie le temps par 2,5 au plus, sur la médiane de plusieurs essais (SC-005) ; cite EN-11
+- [X] T044 [P] [US3] Écrire `Tests/Acceptance/RunCommandTests.cs` : tableau des situations de contracts/cli.md avec les codes 0, 1, 2, 3 et 4, distance connue même sans polygone, points invalides signalés une seule fois, trace corrompue au milieu = code 2 et `null`, score impossible à supprimer = code 3 et module ZFE terminé ; cite EN-02, EN-03, EN-05 et EN-09
+- [X] T045 [P] [US2] Écrire `Tests/Unit/AccelerometerGeneratorTests.cs` : même graine = même contenu, nombre de lignes exact, freinages de 1 à 2 s, une pointe isolée par tranche
+- [X] T046 [P] [US1] Écrire `Tests/Unit/GpsTraceGeneratorTests.cs` : même contenu à paramètres égaux, 1 entrée et 1 sortie avec 10 points comme avec 10 000 (scénario 8 du parcours 1)
+- [X] T047 [P] [US2] Écrire `Tests/Acceptance/GenerateCommandTests.cs` : `--hours 0.1 --hz 100` donne 12 freinages à 300 ms et 24 à 0 ms ; `--hz 19` ou moins de 10 s par freinage donne le code 1 et les valeurs minimales ; écriture impossible donne le code 1 ; cite EN-04, EN-08 et EN-09
+- [X] T048 [P] [US2] Écrire `Tests/Acceptance/ScalingTests.cs` : doubler les mesures multiplie le temps par 2,5 au plus, sur la médiane de plusieurs essais (SC-005) ; cite EN-11
 
 ### Code de la phase 6
 
-- [ ] T049 [US3] Créer `Cli/Commands/RunCommand.cs` selon « Enchaînement de `run` » du plan, avec une pause reçue en paramètre C# et toujours nulle pour la commande `run`, et le brancher dans `Cli/CliApplication.cs`
-- [ ] T050 [P] [US2] Créer `Core/Generation/AccelerometerGenerator.cs` : écriture en flux selon research.md R10
-- [ ] T051 [P] [US1] Créer `Core/Generation/GpsTraceGenerator.cs` : traversée de la zone d'ouest en est, écriture en flux
-- [ ] T052 [US2] Créer `Cli/Commands/GenerateCommand.cs` et le brancher dans `Cli/CliApplication.cs`
-- [ ] T053 [US2] Rétablir le job `memory-budget` dans `.github/workflows/ci.yml`, avec `--quiet` sur `safety` et la vérification des 12 freinages ; citer EN-10 en commentaire du job
-- [ ] T054 [US2] Noter dans `docs/notes-algo.md` le pic mémoire mesuré par le job et les limites de research.md, puis mettre à jour `docs/ia/journal-prompts.md`
+- [X] T049 [US3] Créer `Cli/Commands/RunCommand.cs` selon « Enchaînement de `run` » du plan, avec une pause reçue en paramètre C# et toujours nulle pour la commande `run`, et le brancher dans `Cli/CliApplication.cs`
+- [X] T050 [P] [US2] Créer `Core/Generation/AccelerometerGenerator.cs` : écriture en flux selon research.md R10
+- [X] T051 [P] [US1] Créer `Core/Generation/GpsTraceGenerator.cs` : traversée de la zone d'ouest en est, écriture en flux
+- [X] T052 [US2] Créer `Cli/Commands/GenerateCommand.cs` et le brancher dans `Cli/CliApplication.cs`
+- [X] T053 [US2] Rétablir le job `memory-budget` dans `.github/workflows/ci.yml`, avec `--quiet` sur `safety` et la vérification des 12 freinages ; citer EN-10 en commentaire du job
+- [X] T054 [US2] Noter dans `docs/notes-algo.md` le pic mémoire mesuré par le job et les limites de research.md, puis mettre à jour `docs/ia/journal-prompts.md`
 
 **Checkpoint PR 4**
 
