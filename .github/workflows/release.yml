@@ -1,0 +1,58 @@
+# Livraison continue : quand Nicolas pousse un tag v* (ex. v1.0-remise),
+# on construit des exécutables autonomes (sans .NET à installer) et on les attache à une GitHub Release.
+# Le correcteur peut ainsi tester sans installer le SDK.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # nécessaire pour créer la Release
+
+jobs:
+  publish:
+    name: Publier ${{ matrix.rid }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rid: [win-x64, linux-x64, osx-arm64]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tests (on ne publie jamais un code qui ne passe pas)
+        run: dotnet test GmlEdge.slnx -c Release
+
+      - name: Publication autonome en un seul fichier
+        run: >
+          dotnet publish src/GmlEdge.Cli -c Release -r ${{ matrix.rid }}
+          --self-contained true -p:PublishSingleFile=true -o out/${{ matrix.rid }}
+
+      - name: Paquet (exécutable + données de l'énoncé + README)
+        run: |
+          cp -r data README.md out/${{ matrix.rid }}/
+          cd out && zip -r ../gml-edge-poc-${{ matrix.rid }}.zip ${{ matrix.rid }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gml-edge-poc-${{ matrix.rid }}
+          path: gml-edge-poc-${{ matrix.rid }}.zip
+
+  release:
+    name: Créer la GitHub Release
+    runs-on: ubuntu-latest
+    needs: publish
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --generate-notes
