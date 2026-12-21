@@ -17,6 +17,13 @@ Aucune décision en attente.
 | D6. Données invalides | A : lignes et points ignorés, signalés et comptés. Une erreur bloquante arrête seulement le module concerné, l'autre continue ; code de sortie différent de 0 | 2026-12-21 |
 | D7. Horodatages de l'accéléromètre et date du score | A : secondes Unix, décimales acceptées ; date tirée de ce fichier, en temps universel. Un horodatage qui recule est une ligne invalide | 2026-12-21 |
 | D8. Ancien `daily_score.json` | A : supprimé au début du traitement Safety. Suppression impossible : erreur bloquante du module Safety, avec un message clair | 2026-12-21 |
+| D9. Limites de `generate` | A : refus sous 20 mesures par seconde ou sous 10 s par freinage, code 1, message avec les valeurs minimales | 2026-12-21 |
+| D10. En-tête de l'accéléromètre | A : en-tête exact, sinon fichier refusé. Espaces, casse et marque d'encodage UTF-8 tolérés | 2026-12-21 |
+| D11. Sommet de polygone invalide | A : polygone refusé. Un polygone non fermé est accepté et fermé automatiquement, avec un avertissement | 2026-12-21 |
+| D12. Distance trop courte | Score `null` sous 1 km ; distance et freinages écrits, avertissement, code 0 ; limite dans une constante nommée | 2026-12-21 |
+| D13. Seuil de freinage | Strict : freinage si la valeur filtrée est inférieure à -2,5 m/s² ; fin et réarmement à -2,5 m/s² ou plus | 2026-12-21 |
+| D14. Valeurs absurdes | Accélération hors de ±200 m/s² ou horodatage hors des dates représentables : ligne invalide | 2026-12-21 |
+| D15. Trace GPS corrompue au milieu | Alertes déjà affichées conservées, échec du module ZFE, distance et score à `null`, jamais de distance partielle | 2026-12-21 |
 
 Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--delay-ms`, codes de sortie,
 `generate`) sont dans la section « Clarifications » de `specs/001-edge-engine/spec.md`.
@@ -31,10 +38,12 @@ Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--del
 
   | Commande | Options |
   |---|---|
-  | `zfe` | `--polygon`, `--gps`, `--quiet` |
+  | `zfe` | `--polygon`, `--gps`, `--quiet`, `--delay-ms` |
   | `safety` | `--input`, `--gps` (facultative), `--output`, `--quiet` |
   | `run` | `--polygon`, `--gps`, `--input`, `--output`, `--quiet` |
 
+- Le seuil, la fenêtre, la période réfractaire et la distance de pré-alerte sont aussi des options. Détail
+  dans `specs/001-edge-engine/contracts/cli.md`.
 - `--quiet` masque le défilement des points et des mesures, jamais les alertes ni les erreurs.
 - `generate` : `--seed` vaut 42 et `--brakings` 12 par défaut.
 - Intégration continue :
