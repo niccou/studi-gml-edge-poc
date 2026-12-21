@@ -93,19 +93,19 @@ scénario écrit : situation de départ, action, résultat attendu.
 
 ### Tests for User Story 1
 
-- [ ] T018 [P] [US1] Écrire `Tests/Unit/ZoneTests.cs` : les 5 points de l'annexe 3 (point 3 dehors, à environ 451 m), point sur un côté, sur un sommet et à 1 cm du bord, polygone concave, point dans la boîte englobante mais hors du polygone
-- [ ] T019 [P] [US1] Écrire `Tests/Unit/ZoneMonitorTests.cs` : les 9 transitions du plan, premier point dedans, premier point en approche, nouvelle entrée après une sortie, pré-alerte réarmée à 500 m ou plus
-- [ ] T020 [P] [US1] Écrire `Tests/Unit/ConsoleReporterTests.cs` : étiquettes et sorties de contracts/cli.md, `--quiet` ne masque ni alerte ni erreur, pause demandée après l'affichage du point et de son alerte, jamais après le dernier, aucune pause à 0
-- [ ] T021 [P] [US1] Écrire `Tests/Acceptance/ZfeCommandTests.cs` : scénarios 1 à 7 et 9 du parcours 1, totaux des points ignorés, polygone fermé automatiquement avec avertissement, code 0, code 2 pour chaque polygone ou trace inutilisable, alertes conservées avec `gps-corrupted-middle.json`, alerte affichée moins d'une seconde après la lecture du point (SC-002) ; cite EN-01, EN-02, EN-07 et EN-09
+- [X] T018 [P] [US1] Écrire `Tests/Unit/ZoneTests.cs` : les 5 points de l'annexe 3 (point 3 dehors, à environ 451 m), point sur un côté, sur un sommet et à 1 cm du bord, polygone concave, point dans la boîte englobante mais hors du polygone
+- [X] T019 [P] [US1] Écrire `Tests/Unit/ZoneMonitorTests.cs` : les 9 transitions du plan, premier point dedans, premier point en approche, nouvelle entrée après une sortie, pré-alerte réarmée à 500 m ou plus
+- [X] T020 [P] [US1] Écrire `Tests/Unit/ConsoleReporterTests.cs` : étiquettes et sorties de contracts/cli.md, `--quiet` ne masque ni alerte ni erreur, pause demandée après l'affichage du point et de son alerte, jamais après le dernier, aucune pause à 0
+- [X] T021 [P] [US1] Écrire `Tests/Acceptance/ZfeCommandTests.cs` : scénarios 1 à 7 et 9 du parcours 1, totaux des points ignorés, polygone fermé automatiquement avec avertissement, code 0, code 2 pour chaque polygone ou trace inutilisable, alertes conservées avec `gps-corrupted-middle.json`, alerte affichée moins d'une seconde après la lecture du point (SC-002) ; cite EN-01, EN-02, EN-07 et EN-09
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Créer `Core/Zfe/Zone.cs` : boîte englobante selon data-model.md, `Zone.BoundingBox`, distance au bord, point sur un côté à 1 cm près et ray casting pair-impair
-- [ ] T023 [US1] Créer `Core/Zfe/ZoneState.cs`, `Core/Zfe/ZoneEvent.cs` et `Core/Zfe/ZoneMonitor.cs` selon la table de transitions du plan et data-model.md, `ZoneMonitor.State` et `ZoneMonitor.Event`
-- [ ] T024 [P] [US1] Créer `Cli/ConsoleReporter.cs` : étiquettes, `--quiet` et pause, celle-ci étant reçue comme une fonction pour rester testable
-- [ ] T025 [US1] Créer `Cli/GpsPass.cs` : une seule lecture de la trace, qui alimente la détection de zone et compte les points ignorés
-- [ ] T026 [US1] Créer `Cli/Commands/ZfeCommand.cs` et le brancher dans `Cli/CliApplication.cs`
-- [ ] T027 [US1] Compléter `docs/notes-algo.md` (O(1) puis O(V) par point, écart du point 3 avec la valeur « expected ») et `docs/ia/journal-prompts.md`
+- [X] T022 [US1] Créer `Core/Zfe/Zone.cs` : boîte englobante selon data-model.md, `Zone.BoundingBox`, distance au bord, point sur un côté à 1 cm près et ray casting pair-impair
+- [X] T023 [US1] Créer `Core/Zfe/ZoneState.cs`, `Core/Zfe/ZoneEvent.cs` et `Core/Zfe/ZoneMonitor.cs` selon la table de transitions du plan et data-model.md, `ZoneMonitor.State` et `ZoneMonitor.Event`
+- [X] T024 [P] [US1] Créer `Cli/ConsoleReporter.cs` : étiquettes, `--quiet` et pause, celle-ci étant reçue comme une fonction pour rester testable
+- [X] T025 [US1] Créer `Cli/GpsPass.cs` : une seule lecture de la trace, qui alimente la détection de zone et compte les points ignorés
+- [X] T026 [US1] Créer `Cli/Commands/ZfeCommand.cs` et le brancher dans `Cli/CliApplication.cs`
+- [X] T027 [US1] Compléter `docs/notes-algo.md` (O(1) puis O(V) par point, écart du point 3 avec la valeur « expected ») et `docs/ia/journal-prompts.md`
 
 **Checkpoint PR 2**
 
