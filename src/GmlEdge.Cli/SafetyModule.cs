@@ -19,6 +19,9 @@ public sealed class SafetyModule(
     private long _rowsIgnored;
     private long? _firstTimestamp;
 
+    /// <summary>Score written by the last run, or null when there is none (EN-05, EN-08, FR-014).</summary>
+    public DailyScore? Score { get; private set; }
+
     /// <summary>
     /// Runs the whole module; any problem with a file stops this module only (EN-05, EN-09, FR-018). O(N) in
     /// time; memory O(number of brakings).
@@ -85,9 +88,10 @@ public sealed class SafetyModule(
 
         if (isNewBraking)
         {
+            var kind = parameters.SmoothingWindowMs == 0 ? "brute" : "filtrée";
             reporter.Braking(string.Create(
                 CultureInfo.InvariantCulture,
-                $"{UnixTime.Format(measure.TimestampMicroseconds)}, accélération filtrée {filteredAcceleration:F2} m/s²"));
+                $"{UnixTime.Format(measure.TimestampMicroseconds)}, accélération {kind} {filteredAcceleration:F2} m/s²"));
         }
     }
 
@@ -100,6 +104,7 @@ public sealed class SafetyModule(
             return false;
         }
 
+        Score = score;
         ReportScore(score);
         return true;
     }

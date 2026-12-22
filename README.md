@@ -18,9 +18,15 @@ ou macOS. Le réseau sert seulement à la première construction, pour télécha
 dotnet run --project src/GmlEdge.Cli -c Release -- demo
 ```
 
-La démo joue le cas normal avec les données de l'énoncé, à raison d'un point GPS (Global Positioning System)
-par seconde, puis 13 erreurs provoquées exprès. Elle se termine par `Démo terminée : 14 cas conformes sur 14`.
-Pour supprimer les pauses, ajouter `--delay-ms 0`.
+La démo dure environ 20 secondes et enchaîne :
+
+1. le cas normal avec les données de l'énoncé, à raison d'un point GPS (Global Positioning System) par
+   seconde. Le score est écrit dans `daily_score.json`, dans le dossier courant, et affiché à l'écran ;
+2. un fichier bruité à 100 mesures par seconde, avec 3 vrais freinages : 6 comptés sans filtre, 3 avec ;
+3. 13 erreurs provoquées exprès, à raison d'une par seconde.
+
+Elle se termine par `Démo terminée : 15 cas conformes sur 15`. Pour supprimer les pauses, ajouter
+`--delay-ms 0`. Un `daily_score.json` déjà présent dans le dossier courant est remplacé.
 
 ## Tester en local
 
@@ -42,7 +48,7 @@ de 9,65 freinages violents pour 100 km dans `daily_score.json`.
 
 ## Prouver l'utilité du filtre
 
-Cette séquence génère 6 minutes de mesures bruitées, avec 12 vrais freinages et 12 pointes isolées
+La démo le montre sur 36 secondes de mesures. Pour l'essayer sur un fichier plus long, cette séquence génère 6 minutes de mesures bruitées, avec 12 vrais freinages et 12 pointes isolées
 (nids-de-poule) :
 
 ```bash
@@ -69,12 +75,13 @@ Résultat attendu : 12 freinages avec le filtre, 24 sans.
 | `--window-ms` | Fenêtre de la moyenne glissante ; 0 = pas de filtre | 300 |
 | `--refractory-ms` | Temps minimal entre les débuts de deux freinages comptés | 2000 |
 | `--warn-distance-m` | Distance de pré-alerte avant la zone ; 0 = pas de pré-alerte | 500 |
-| `--delay-ms` | Pause entre deux points GPS affichés ; 0 = aucune | 1000 pour `demo`, 0 pour `zfe` |
+| `--delay-ms` | Pause entre deux points GPS affichés, et avant chaque erreur dans `demo` ; 0 = aucune | 1000 pour `demo`, 0 pour `zfe` |
 | `--quiet` | Masque le défilement, jamais les alertes ni les erreurs | non |
 | `--seed` | Graine du tirage aléatoire | 42 |
 | `--brakings` | Nombre de freinages à générer | 12 |
 
 Les nombres s'écrivent avec un point : `-2.5`. L'ancien fichier `--output` est supprimé à chaque lancement.
+Une commande refuse d'écrire dans l'un de ses fichiers d'entrée.
 
 ## Messages
 

@@ -1,6 +1,6 @@
 # Reprise du matin
 
-État au 2026-12-21, fin de la nuit de développement. Rien n'est fusionné, `main` n'a pas bougé.
+État au 2026-12-22. Aucune PR de code n'est fusionnée ; seule la PR n° 10 (Claude sur GitHub) est entrée dans `main`.
 
 ## État des pull requests
 
@@ -13,23 +13,20 @@ chaque PR se voit avec `gh pr checks <numéro>`.
 | 2 | [n° 6](https://github.com/niccou/studi-gml-edge-poc/pull/6) | `feat/zfe-module` | Zone à faibles émissions (ZFE), commande `zfe` | 165 | 97 % |
 | 3 | [n° 7](https://github.com/niccou/studi-gml-edge-poc/pull/7) | `feat/safety-module` | Freinages, score, commande `safety` | 243 | 98 % |
 | 4 | [n° 8](https://github.com/niccou/studi-gml-edge-poc/pull/8) | `feat/run-and-generate` | Commandes `run` et `generate`, mémoire | 286 | 98 % |
-| 5 | [n° 9](https://github.com/niccou/studi-gml-edge-poc/pull/9) | `feat/demo-and-readme` | Commande `demo`, README, cette note | 295 | 98 % |
+| 5 | [n° 9](https://github.com/niccou/studi-gml-edge-poc/pull/9) | `feat/demo-and-readme` | Commande `demo`, README, cette note | 297 | 98 % |
 
 Pic mémoire mesuré par la CI sur 2 880 000 mesures : 64 Mo, pour un budget de 150 Mo.
 
 ## Décisions à prendre
 
-Options et recommandations dans [decisions-en-attente.md](./decisions-en-attente.md).
+Aucune. Le 2026-12-22, Nicolas a tranché D16 à D19 et validé les deux protections ; tout est appliqué dans la
+PR n° 9.
 
-1. **D16** : où la démo laisse-t-elle `daily_score.json` ? Aujourd'hui, dans un dossier temporaire supprimé à
-   la fin. Recommandation : dossier courant, pour pouvoir l'ouvrir en vidéo.
-2. **D17** : faut-il une pause entre les 13 erreurs provoquées ? Aujourd'hui, non : elles défilent d'un coup.
-   Recommandation : la même pause que `--delay-ms`.
+Copilot a laissé trois remarques sur les PR n° 7 et 8, non traitées :
 
-Deux ajouts à confirmer, faits pour protéger les données :
-
-- une commande refuse d'écrire dans l'un de ses propres fichiers d'entrée (code 1) ;
-- `--hours` est limité à 69 millions d'heures, pour rester dans les dates que .NET sait représenter.
+- la protection des fichiers d'entrée ne voit pas les liens symboliques (PR n° 7) ;
+- `safety` supprime l'ancien score après la lecture de la trace GPS, pas avant (PR n° 7) ;
+- la CI mesure la mémoire de `safety` et de `zfe`, pas celle de `run` (PR n° 8).
 
 ## Ordre de relecture
 
@@ -55,7 +52,7 @@ suivante. Vérifier cette cible avant de fusionner.
 dotnet run --project src/GmlEdge.Cli -c Release -- demo
 ```
 
-Attendu : `Démo terminée : 14 cas conformes sur 14`, en 5 secondes environ une fois le projet construit.
+Attendu : `Démo terminée : 15 cas conformes sur 15`, en 20 secondes environ une fois le projet construit.
 
 ## Ce qui reste
 

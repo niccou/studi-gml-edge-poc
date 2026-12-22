@@ -54,7 +54,7 @@ donc rien sur ces données ; son utilité se voit à 100 mesures par seconde.
 |---|---|---|---|
 | `RunCommand.RunAsync` | O(N) loin de la zone, O(N × V) au pire | O(V + B) | Les deux modules l'un après l'autre, chaque fichier lu une seule fois |
 | `AccelerometerGenerator.Write`, `GpsTraceGenerator.Write`, `GenerateCommand.Run` | O(N) | O(1) | Chaque ligne est écrite dès qu'elle est calculée |
-| `DemoCommand.RunAsync` | celui de 14 appels à `RunCommand` | comme `RunCommand` | Petits fichiers de `data/` |
+| `DemoCommand.RunAsync` | celui de 14 appels à `RunCommand`, plus O(N) pour le fichier bruité lu deux fois | comme `RunCommand` | Petits fichiers de `data/` et 3 600 mesures générées |
 
 **Utilité du filtre** : sur un fichier généré avec 12 freinages et 12 pointes isolées, la fenêtre de 300 ms
 trouve 12 freinages. Sans filtre (`--window-ms 0`), 24 sont comptés, dont 12 à tort.

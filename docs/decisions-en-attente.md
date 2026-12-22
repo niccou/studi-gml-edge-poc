@@ -3,30 +3,7 @@
 Nicolas tranche chaque point. Aucun agent ne code une option avant sa décision (principe I de la
 constitution).
 
-## D16. Où la démo laisse-t-elle `daily_score.json` ?
-
-Rien ne le précise. En attendant, la démo écrit dans un dossier temporaire, supprimé à la fin : elle ne peut
-donc écraser aucun vrai score.
-
-| Option | Coût | Risque | Effet sur la démo |
-|---|---|---|---|
-| A. Dossier temporaire (comportement actuel) | aucun | aucun | Le score s'affiche à l'écran, mais aucun fichier à ouvrir |
-| B. Dossier courant, pour le cas normal seulement | faible | remplace un score déjà présent | Le fichier peut être ouvert en vidéo juste après (exigence EN-05) |
-| C. Afficher aussi le contenu du fichier à l'écran | faible | sortie plus longue | Le contenu est visible sans ouvrir de fichier |
-
-Recommandation : B. En attendant, la commande `run` du README écrit le fichier dans le dossier courant.
-
-## D17. Faut-il une pause entre les erreurs provoquées de la démo ?
-
-La spécification prévoit une pause seulement entre deux points GPS. Les 13 erreurs s'affichent donc d'un coup.
-
-| Option | Coût | Risque | Effet sur la démo |
-|---|---|---|---|
-| A. Aucune pause (comportement actuel) | aucun | difficile à suivre en vidéo | Il faut remonter dans le terminal pour commenter |
-| B. Même pause `--delay-ms` avant chaque erreur | faible, FR-024 à compléter | aucun | Environ 13 s de plus, chaque erreur se lit |
-| C. Attendre une touche avant chaque erreur | moyen | bloque si personne n'appuie, contraire à « sans autre action » | Rythme libre |
-
-Recommandation : B.
+Aucune décision en attente.
 
 # Décisions prises
 
@@ -47,6 +24,10 @@ Recommandation : B.
 | D13. Seuil de freinage | Strict : freinage si la valeur filtrée est inférieure à -2,5 m/s² ; fin et réarmement à -2,5 m/s² ou plus | 2026-12-21 |
 | D14. Valeurs absurdes | Accélération hors de ±200 m/s² ou horodatage hors des dates représentables : ligne invalide | 2026-12-21 |
 | D15. Trace GPS corrompue au milieu | Alertes déjà affichées conservées, échec du module ZFE, distance et score à `null`, jamais de distance partielle | 2026-12-21 |
+| D16. `daily_score.json` de la démo | Écrit dans le dossier courant par le cas normal, et contenu affiché à l'écran | 2026-12-22 |
+| D17. Pause entre les erreurs de la démo | B : même pause que `--delay-ms` avant chaque erreur | 2026-12-22 |
+| D18. Protections des fichiers et des durées | Un fichier d'entrée n'est jamais écrasé (code 1) ; `--hours` limité à 69 millions d'heures | 2026-12-22 |
+| D19. Fichier bruité dans la démo (EN-08) | Généré à 100 mesures par seconde, 3 freinages et des pointes isolées ; comptes sans et avec filtre côte à côte | 2026-12-22 |
 
 Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--delay-ms`, codes de sortie,
 `generate`) sont dans la section « Clarifications » de `specs/001-edge-engine/spec.md`.

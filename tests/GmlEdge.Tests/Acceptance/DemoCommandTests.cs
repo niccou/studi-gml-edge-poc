@@ -21,20 +21,48 @@ public sealed class DemoCommandTests : IDisposable
         Assert.Equal(0, result.Code);
         Assert.InRange(IndexOf(result, "[ALERT ZFE]"), 0, firstError);
         Assert.InRange(IndexOf(result, "[BRAKING]"), 0, firstError);
-        Assert.Equal(
-            result.OutputLines.Count(line => line.Contains("Erreur provoquée", StringComparison.Ordinal)),
-            result.OutputLines.Count(line => line.Contains("comme prévu", StringComparison.Ordinal)) - 1);
-        Assert.Contains("Démo terminée", result.OutputLines[^1]);
+        Assert.Equal(13, result.OutputLines.Count(line => line.Contains("Erreur provoquée", StringComparison.Ordinal)));
+        Assert.Contains("Démo terminée : 15 cas conformes sur 15", result.OutputLines[^1]);
         Assert.DoesNotContain("   at ", result.Error);
     }
 
     [Fact]
     [Trait("Requirement", "EN-07")]
-    public async Task GivenNoOption_WhenTheTraceScrolls_ThenOneSecondSeparatesTwoPoints()
+    public async Task GivenNoOption_WhenTheDemoRuns_ThenOneSecondSeparatesTwoPointsAndPrecedesEachError()
     {
+        const int pausesBetweenPoints = 4;
+        const int pausesBeforeErrors = 13;
+
         var result = await CliResult.RunAsync("demo");
 
-        Assert.Equal([1000, 1000, 1000, 1000], result.Pauses);
+        Assert.Equal(Enumerable.Repeat(1000, pausesBetweenPoints + pausesBeforeErrors), result.Pauses);
+    }
+
+    [Fact]
+    [Trait("Requirement", "EN-05")]
+    public async Task GivenTheNormalCase_WhenTheDemoRuns_ThenItsScoreIsDisplayedAndStaysInTheCurrentFolder()
+    {
+        await File.WriteAllTextAsync("daily_score.json", "old");
+
+        var result = await CliResult.RunAsync("demo", "--delay-ms", "0");
+
+        var score = await File.ReadAllTextAsync("daily_score.json");
+        Assert.Contains("\"harshBrakingPer100Km\": 9.65", score);
+        Assert.Contains(score, result.Output);
+        Assert.True(IndexOf(result, "\"harshBrakingPer100Km\"") < IndexOf(result, "=== Fichier bruité"));
+    }
+
+    [Fact]
+    [Trait("Requirement", "EN-04")]
+    [Trait("Requirement", "EN-08")]
+    public async Task GivenANoisyFile_WhenTheDemoRuns_ThenBothCountsAreDisplayedSideBySide()
+    {
+        var result = await CliResult.RunAsync("demo", "--delay-ms", "0");
+
+        var line = Assert.Single(result.OutputLines, line => line.Contains("Freinages comptés", StringComparison.Ordinal));
+        Assert.Contains("sans filtre (0 ms) : 6 | avec filtre (300 ms) : 3 | réels : 3", line);
+        Assert.Equal(6, result.OutputLines.Count(line => line.Contains("accélération brute", StringComparison.Ordinal)));
+        Assert.InRange(IndexOf(result, "Freinages comptés"), IndexOf(result, "=== Fichier bruité"), IndexOf(result, "Erreur provoquée 1/"));
     }
 
     [Fact]

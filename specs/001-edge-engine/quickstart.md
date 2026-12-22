@@ -65,4 +65,5 @@ la commande `safety` (paquet `time`, absent du conteneur de développement).
 dotnet "$CLI" demo; echo "code $?"
 ```
 
-Attendu : cas normal, puis erreurs annoncées, jusqu'au bout, code 0.
+Attendu : cas normal et contenu de `daily_score.json`, fichier bruité (6 freinages sans filtre, 3 avec), puis
+erreurs annoncées, jusqu'au bout, code 0.

@@ -29,6 +29,18 @@ violents et score du jour).
   résultats connus d'avance, reproductibles. Les fichiers corrompus sont écrits à la main dans
   `data/invalid/`. Mesure mémoire sur 8 h à 100 mesures par seconde. Détail en FR-026 à FR-029.
 
+### Session 2026-12-22
+
+- Q: Où la démo laisse-t-elle `daily_score.json` ? → A: Dans le dossier courant, et son contenu est aussi
+  affiché à l'écran. Seul le cas normal l'écrit ; les autres cas utilisent un dossier temporaire.
+- Q: Faut-il une pause entre les erreurs provoquées ? → A: Oui, la même pause `--delay-ms` avant chaque
+  erreur.
+- Q: Comment montrer l'utilité du filtre dans la démo ? → A: Par un fichier bruité généré à 100 mesures par
+  seconde, avec 3 freinages et des pointes isolées, traité sans filtre puis avec. Les deux comptes
+  s'affichent côte à côte.
+- Q: Que faire si un fichier à écrire est aussi un fichier d'entrée, ou si `--hours` dépasse les dates
+  représentables ? → A: Refuser avec le code 1, avant tout traitement.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Être alerté à l'entrée d'une zone à faibles émissions (Priority: P1)
@@ -178,6 +190,13 @@ trois séquences s'affichent.
    avec les mêmes messages.
 7. **Given** une démo où chaque cas donne le résultat prévu, **When** elle se termine, **Then** elle
    renvoie 0 ; si un cas donne un autre résultat, elle renvoie 1.
+8. **Given** la commande de démo, **When** le cas normal se termine, **Then** `daily_score.json` est dans
+   le dossier courant, son contenu s'affiche et les cas suivants ne le remplacent pas.
+9. **Given** un fichier bruité à 100 mesures par seconde, avec 3 freinages et 3 pointes isolées, **When** la
+   démo le traite sans filtre (fenêtre de 0 ms) puis avec (300 ms), **Then** les comptes 6 et 3 s'affichent
+   côte à côte.
+10. **Given** la commande de démo sans option, **When** les erreurs provoquées s'enchaînent, **Then** une
+    pause d'une seconde précède chacune.
 
 ### Edge Cases
 
@@ -202,6 +221,9 @@ trois séquences s'affichent.
 - **Aucune ligne d'accéléromètre exploitable** : fichier considéré comme illisible (FR-018).
 - **Paramètre invalide** (seuil positif ou nul, fenêtre, période ou pause négative) : refusé avant tout
   traitement, avec le code 1.
+- **Fichier de sortie identique à un fichier d'entrée** : refusé avec le code 1, sans rien supprimer.
+- **Durée `--hours` au-delà de 69 millions d'heures** : refusée avec le code 1, car les horodatages
+  sortiraient des dates représentables.
 - **Écriture du score impossible** : message clair et échec du module Safety.
 
 ## Requirements *(mandatory)*
@@ -300,12 +322,15 @@ trois séquences s'affichent.
   afficher les totaux en fin d'exécution.
 - **FR-020**: Le système DOIT lire les données en flux, avec un temps de traitement proportionnel au
   nombre de mesures.
-- **FR-021**: Une commande unique DOIT enchaîner le cas normal, puis les cas d'erreur, et toujours
-  aller jusqu'au bout. Chaque erreur provoquée exprès DOIT être annoncée à l'écran. La commande
+- **FR-021**: Une commande unique DOIT enchaîner le cas normal, un fichier bruité traité sans
+  puis avec filtre, puis les cas d'erreur, et toujours aller jusqu'au bout. Elle DOIT afficher le contenu
+  de `daily_score.json`, laissé dans le dossier courant par le cas normal, et les deux comptes de freinages
+  du fichier bruité côte à côte. Chaque erreur provoquée exprès DOIT être annoncée à l'écran. La commande
   renvoie 0 si tout s'est passé comme prévu, 1 sinon.
 - **FR-024**: L'option `--delay-ms` DOIT fixer la pause entre deux points GPS affichés : 1 000 ms par
   défaut dans la commande `demo`, 0 dans la commande `zfe` ; 0 signifie aucune pause. Les autres
-  commandes n'ont pas cette option et ne font aucune pause. L'alerte
+  commandes n'ont pas cette option et ne font aucune pause. Dans `demo`, la même pause DOIT précéder chaque
+  erreur provoquée. L'alerte
   DOIT s'afficher dès que le point est traité, avant la pause suivante. La pause NE DOIT PAS faire
   partie des calculs des modules.
 - **FR-022**: Chaque type de message (information, pré-alerte, alerte, erreur) DOIT être

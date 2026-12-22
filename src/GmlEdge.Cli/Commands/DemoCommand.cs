@@ -1,7 +1,10 @@
+using GmlEdge.Core.Generation;
+using GmlEdge.Core.Safety;
+
 namespace GmlEdge.Cli.Commands;
 
 /// <summary>
-/// Command « demo »: the normal case, then errors made on purpose, for the video (EN-07, EN-08, EN-09, FR-021).
+/// Command « demo »: the normal case, a noisy file, then errors made on purpose, for the video (EN-07, EN-08, EN-09, FR-021).
 /// </summary>
 public static class DemoCommand
 {
@@ -11,6 +14,14 @@ public static class DemoCommand
     private const string Accelerometer = "accelerometer_data.csv";
     private const string MissingFile = "invalid/absent.json";
 
+    private const string ScoreFileName = "daily_score.json";
+    private const int NoisyHz = 100;
+    private const int NoisyBrakings = 3;
+    private const int NoisyMeasures = 12 * NoisyHz * NoisyBrakings;
+    private const int NoisySeed = 42;
+    private const int FilterWindowMs = 300;
+
+    private static readonly DemoCase NoisyCase = new("fichier bruité", ExitCode.Success);
     private static readonly DemoCase NormalCase = new("données de l'énoncé", ExitCode.Success);
 
     private static readonly DemoCase[] ErrorCases =
@@ -57,16 +68,16 @@ public static class DemoCommand
             return ExitCode.InvalidUsageOrUnexpectedError;
         }
 
-        // The demo must never overwrite a real score.
-        var scoreFolder = Directory.CreateTempSubdirectory("gmledge-demo-");
+        // Only the normal case leaves a score: the ones of the other cases would replace it.
+        var temporaryFolder = Directory.CreateTempSubdirectory("gmledge-demo-");
         try
         {
-            var player = new Player(data, Path.Combine(scoreFolder.FullName, "daily_score.json"), output, error, reporter);
+            var player = new Player(data, temporaryFolder.FullName, output, error, reporter);
             return await PlayAllAsync(player, reporter, delayMs, pause);
         }
         finally
         {
-            scoreFolder.Delete(recursive: true);
+            temporaryFolder.Delete(recursive: true);
         }
     }
 
@@ -77,15 +88,25 @@ public static class DemoCommand
         Func<int, Task> pause)
     {
         reporter.Info($"=== Cas normal : {NormalCase.Title} ===");
-        var successes = await player.PlayAsync(NormalCase, isQuiet: false, delayMs, pause) ? 1 : 0;
+        var successes = await player.PlayNormalCaseAsync(delayMs, pause) ? 1 : 0;
+
+        reporter.Info(
+            $"=== Fichier bruité : {NoisyMeasures} mesures à {NoisyHz} Hz, {NoisyBrakings} vrais freinages et "
+            + $"{NoisyBrakings} pointes isolées ===");
+        successes += await player.PlayNoisyCaseAsync() ? 1 : 0;
 
         for (var index = 0; index < ErrorCases.Length; index++)
         {
+            if (delayMs > 0)
+            {
+                await pause(delayMs);
+            }
+
             reporter.Info($"=== Erreur provoquée {index + 1}/{ErrorCases.Length} : {ErrorCases[index].Title} ===");
-            successes += await player.PlayAsync(ErrorCases[index], isQuiet: true, delayMs: 0, pause) ? 1 : 0;
+            successes += await player.PlayErrorCaseAsync(ErrorCases[index]) ? 1 : 0;
         }
 
-        var total = ErrorCases.Length + 1;
+        var total = ErrorCases.Length + 2;
         reporter.Info($"=== Démo terminée : {successes} cas conformes sur {total} ===");
         return successes == total ? ExitCode.Success : ExitCode.InvalidUsageOrUnexpectedError;
     }
@@ -100,27 +121,64 @@ public static class DemoCommand
 
     private sealed class Player(
         string dataFolder,
-        string scorePath,
+        string temporaryFolder,
         TextWriter output,
         TextWriter error,
         ConsoleReporter reporter)
     {
-        public async Task<bool> PlayAsync(DemoCase demoCase, bool isQuiet, int delayMs, Func<int, Task> pause)
+        private readonly string _temporaryScore = Path.Combine(temporaryFolder, ScoreFileName);
+
+        public Task<bool> PlayNormalCaseAsync(int delayMs, Func<int, Task> pause) =>
+            PlayAsync(NormalCase, async () =>
+            {
+                var code = await RunCommand.RunAsync(ArgumentsOf(NormalCase, ScoreFileName), output, error, delayMs, pause);
+                if (code is ExitCode.Success)
+                {
+                    reporter.Info($"Contenu de {ScoreFileName}, écrit dans le dossier courant :");
+                    await output.WriteLineAsync(await File.ReadAllTextAsync(ScoreFileName));
+                }
+
+                return code;
+            });
+
+        public Task<bool> PlayErrorCaseAsync(DemoCase demoCase) =>
+            PlayAsync(demoCase, () =>
+                RunCommand.RunAsync([.. ArgumentsOf(demoCase, _temporaryScore), "--quiet"], output, error));
+
+        // Same file, read twice: only the moving average tells the brakings from the isolated spikes.
+        public Task<bool> PlayNoisyCaseAsync() =>
+            PlayAsync(NoisyCase, () =>
+            {
+                var noisyFile = Path.Combine(temporaryFolder, "accelerometer_noisy.csv");
+                using (var csv = new StreamWriter(noisyFile))
+                {
+                    new AccelerometerGenerator(NoisyMeasures, NoisyHz, NoisyBrakings, NoisySeed).Write(csv);
+                }
+
+                var raw = CountBrakings(noisyFile, windowMs: 0);
+                var filtered = CountBrakings(noisyFile, FilterWindowMs);
+                reporter.Info(
+                    $"Freinages comptés | sans filtre (0 ms) : {raw} | avec filtre ({FilterWindowMs} ms) : {filtered} | "
+                    + $"réels : {NoisyBrakings}");
+
+                return Task.FromResult(filtered == NoisyBrakings && raw > NoisyBrakings
+                    ? ExitCode.Success
+                    : ExitCode.SafetyFailure);
+            });
+
+        private int? CountBrakings(string noisyFile, int windowMs)
         {
-            string[] arguments =
-            [
-                "--polygon", PathOf(demoCase.Polygon),
-                "--gps", PathOf(demoCase.Trace),
-                "--input", PathOf(demoCase.Accelerometer),
-                "--output", scorePath,
-                "--threshold", demoCase.Threshold,
-                .. isQuiet ? ["--quiet"] : Array.Empty<string>(),
-            ];
+            reporter.Info(windowMs == 0 ? "Sans filtre :" : $"Avec le filtre de {windowMs} ms :");
+            var parameters = new SafetyParameters(ThresholdMps2: -2.5m, windowMs, RefractoryPeriodMs: 2000);
+            var module = new SafetyModule(
+                noisyFile, _temporaryScore, parameters, new ConsoleReporter(output, error, isQuiet: true));
+            module.Run(distanceKm: null);
+            return module.Score?.HarshBrakingCount;
+        }
 
-            var code = await CliApplication.GuardAsync(
-                () => RunCommand.RunAsync(arguments, output, error, delayMs, pause),
-                error);
-
+        private async Task<bool> PlayAsync(DemoCase demoCase, Func<Task<ExitCode>> play)
+        {
+            var code = await CliApplication.GuardAsync(play, error);
             if (code == demoCase.ExpectedCode)
             {
                 reporter.Info($"Code de sortie {(int)code}, comme prévu");
@@ -130,6 +188,15 @@ public static class DemoCommand
             reporter.Error(demoCase.Title, $"code {(int)code} au lieu de {(int)demoCase.ExpectedCode}");
             return false;
         }
+
+        private string[] ArgumentsOf(DemoCase demoCase, string scorePath) =>
+        [
+            "--polygon", PathOf(demoCase.Polygon),
+            "--gps", PathOf(demoCase.Trace),
+            "--input", PathOf(demoCase.Accelerometer),
+            "--output", scorePath,
+            "--threshold", demoCase.Threshold,
+        ];
 
         private string PathOf(string file) => Path.Combine(dataFolder, file);
     }
