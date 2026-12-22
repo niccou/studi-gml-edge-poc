@@ -26,6 +26,28 @@ V : sommets du polygone.
 englobante, mais hors du polygone, à 451 m du bord. L'algorithme n'est pas modifié pour coller à cette valeur
 (principe V) : le point déclenche `[WARN ZFE]`, et `[ALERT ZFE]` arrive au point 4.
 
+## Module Safety et score du jour
+
+B : freinages comptés.
+
+| Fonction | Temps | Mémoire | Pourquoi |
+|---|---|---|---|
+| `MovingAverage.Add` | O(1) amorti | O(1), 10 000 mesures au plus | File circulaire et somme courante : chaque mesure entre et sort une seule fois, rien n'est recalculé |
+| `BrakingDetector.Add` | O(1) amorti | O(B) | Compare la moyenne au seuil et garde seulement les freinages |
+| `BrakingDetector.Complete` | O(1) | O(1) | Termine le freinage en cours |
+| `Haversine.DistanceKm`, `DistanceAccumulator.Add` | O(1) | O(1) | Une formule par point ; seul le point précédent est gardé |
+| Propriétés de `DailyScore`, fonctions de `UnixTime` | O(1) | O(1) | Une division ou une conversion |
+| `DailyScoreWriter.Write`, `ScoreFile.Write` | O(B) | O(B) | Une entrée par freinage |
+| `ScoreFile.DeletePrevious` | O(1) | O(1) | Une suppression de fichier |
+| `SafetyModule.Run`, `SafetyCommand.RunAsync` | O(N) | O(B) | Un seul passage sur les mesures, puis sur les points GPS |
+
+**Pourquoi `decimal`** : la somme courante est mise à jour à chaque mesure. Avec des nombres à virgule
+flottante, l'erreur s'accumulerait sur des millions de mesures, et une valeur égale à -2,5 pourrait passer à
+tort sous le seuil.
+
+**Annexe 3** : à une mesure par seconde, la fenêtre de 300 ms ne contient qu'une mesure. Le filtre ne lisse
+donc rien sur ces données ; son utilité se voit à 100 mesures par seconde.
+
 ## Ligne de commande
 
 | Fonction | Temps | Mémoire | Pourquoi |

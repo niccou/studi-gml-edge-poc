@@ -5,7 +5,7 @@ namespace GmlEdge.Cli;
 /// <summary>Chooses the command and turns every error into a message and an exit code (EN-09, FR-016, FR-017).</summary>
 public static class CliApplication
 {
-    private const string Commands = "zfe";
+    private const string Commands = "zfe, safety";
 
     /// <summary>
     /// Runs the application (EN-09, FR-017). O(1), plus the cost of the command. The output streams are
@@ -58,6 +58,7 @@ public static class CliApplication
         return command switch
         {
             "zfe" => ZfeCommand.RunAsync(options, output, error, pause),
+            "safety" => SafetyCommand.RunAsync(options, output, error),
             _ => throw new InvalidCommandLineException($"commande inconnue : « {command} ». Commandes : {Commands}"),
         };
     }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using GmlEdge.Core.Safety;
 
 namespace GmlEdge.Cli;
 
@@ -29,6 +30,9 @@ public sealed class CommandLineOptions
 
     /// <summary>Time during which a new braking is not counted, in milliseconds (EN-04, FR-009). O(1).</summary>
     public int RefractoryMs => ReadInteger("--refractory-ms", 2000, 0);
+
+    /// <summary>The three settings of the braking detection (EN-04, FR-010). O(1).</summary>
+    public SafetyParameters SafetyParameters => new(Threshold, WindowMs, RefractoryMs);
 
     /// <summary>Distance to the zone under which a warning is displayed, in metres (EN-07, FR-005). O(1).</summary>
     public double WarnDistanceMeters =>
@@ -95,6 +99,24 @@ public sealed class CommandLineOptions
 
     /// <summary>Returns an option, or null when it is not given (EN-09, FR-025). O(1).</summary>
     public string? Optional(string name) => _values.GetValueOrDefault(name);
+
+    /// <summary>
+    /// Returns the path of a file to write, and refuses the path of another given file: writing would destroy
+    /// it (EN-09, FR-016). O(1).
+    /// </summary>
+    /// <param name="name">Option that holds the path to write.</param>
+    /// <param name="otherFiles">Options that hold the other paths of the command.</param>
+    /// <exception cref="InvalidCommandLineException">The option is missing or the path is already used.</exception>
+    public string RequiredOutput(string name, params string[] otherFiles)
+    {
+        var path = Path.GetFullPath(Required(name));
+        var conflict = otherFiles.FirstOrDefault(other => Optional(other) is { } otherPath
+            && string.Equals(Path.GetFullPath(otherPath), path, StringComparison.OrdinalIgnoreCase));
+
+        return conflict is null
+            ? Required(name)
+            : throw new InvalidCommandLineException($"{name} et {conflict} désignent le même fichier, qui serait écrasé");
+    }
 
     /// <summary>Pause between two displayed points, in milliseconds (EN-07, FR-024). O(1).</summary>
     /// <param name="defaultValue">Pause when the option is not given; it depends on the command.</param>

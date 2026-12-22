@@ -30,7 +30,7 @@ public static class ZfeCommand
         var reporter = new ConsoleReporter(output, error, options.IsQuiet, options.DelayMs(defaultValue: 0), pause);
 
         var monitor = await LoadMonitorAsync(polygonPath, warnDistance, reporter);
-        return monitor is not null && await GpsPass.RunAsync(gpsPath, monitor, reporter)
+        return monitor is not null && (await GpsPass.RunAsync(gpsPath, monitor, reporter)).IsUsable
             ? ExitCode.Success
             : ExitCode.ZoneFailure;
     }
