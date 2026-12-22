@@ -232,7 +232,7 @@ scénario écrit : situation de départ, action, résultat attendu.
 - [X] T060 [US4] Relire `docs/notes-algo.md` (toutes les fonctions publiques y figurent) et mettre à jour `docs/ia/journal-prompts.md`
 - [X] T062 [US4] Compléter `Tests/Acceptance/DemoCommandTests.cs` puis `Cli/Commands/DemoCommand.cs` : score du cas normal dans le dossier courant et affiché, fichier bruité compté sans puis avec filtre, pause avant chaque erreur (scénarios 8 à 10 du parcours 4) ; cite EN-04, EN-05, EN-07 et EN-08
 - [X] T063 [US3] Compléter `Tests/Acceptance/SafetyCommandTests.cs` et `Tests/Acceptance/RunCommandTests.cs`, puis `Cli/SafetyModule.cs`, `Cli/Commands/SafetyCommand.cs` et `Cli/Commands/RunCommand.cs` : ancien score supprimé avant toute lecture (FR-014) ; cite EN-05 et EN-09
-- [ ] T061 [US4] Faire valider par Nicolas la lisibilité de la démo (SC-008) et le README sur une machine propre, en suivant `specs/001-edge-engine/quickstart.md`
+- [X] T061 [US4] Faire valider par Nicolas la lisibilité de la démo (SC-008) et le README sur une machine propre, en suivant `specs/001-edge-engine/quickstart.md`
 
 **Checkpoint PR 5**
 
