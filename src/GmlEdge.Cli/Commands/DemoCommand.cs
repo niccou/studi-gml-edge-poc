@@ -172,8 +172,7 @@ public static class DemoCommand
             var parameters = new SafetyParameters(ThresholdMps2: -2.5m, windowMs, RefractoryPeriodMs: 2000);
             var module = new SafetyModule(
                 noisyFile, _temporaryScore, parameters, new ConsoleReporter(output, error, isQuiet: true));
-            module.Run(distanceKm: null);
-            return module.Score?.HarshBrakingCount;
+            return module.DeletePreviousScore() && module.Run(distanceKm: null) ? module.Score?.HarshBrakingCount : null;
         }
 
         private async Task<bool> PlayAsync(DemoCase demoCase, Func<Task<ExitCode>> play)

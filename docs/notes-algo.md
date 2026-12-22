@@ -38,7 +38,7 @@ B : freinages comptés.
 | `Haversine.DistanceKm`, `DistanceAccumulator.Add` | O(1) | O(1) | Une formule par point ; seul le point précédent est gardé |
 | Propriétés de `DailyScore`, fonctions de `UnixTime` | O(1) | O(1) | Une division ou une conversion |
 | `DailyScoreWriter.Write`, `ScoreFile.Write` | O(B) | O(B) | Une entrée par freinage |
-| `ScoreFile.DeletePrevious` | O(1) | O(1) | Une suppression de fichier |
+| `ScoreFile.DeletePrevious`, `SafetyModule.DeletePreviousScore` | O(1) | O(1) | Une suppression de fichier |
 | `SafetyModule.Run`, `SafetyCommand.RunAsync` | O(N) | O(B) | Un seul passage sur les mesures, puis sur les points GPS |
 
 **Pourquoi `decimal`** : la somme courante est mise à jour à chaque mesure. Avec des nombres à virgule
@@ -108,6 +108,10 @@ de `ci.yml`. Le job « Budget mémoire 150 Mo » mesure `safety`, `zfe` et `run`
 
 - **Un seul score conservé** : `daily_score.json` est supprimé puis réécrit à chaque lancement. En
   production, il faudrait un score par jour, gardé jusqu'à son envoi.
+- **Liens symboliques non suivis** : une commande refuse d'écrire dans l'un de ses fichiers d'entrée, mais elle
+  compare les chemins écrits, sans suivre les liens symboliques (raccourcis vers un autre fichier ou dossier).
+  Si `--output` et une entrée mènent au même fichier par un tel lien, la protection ne le voit pas et le
+  fichier d'entrée peut être supprimé.
 - **Fenêtre presque vide** : au début du fichier ou après un trou de plus de 300 ms, la moyenne ne porte
   que sur une mesure. Une pointe isolée peut alors être comptée comme un freinage.
 - **Camion qui longe le bord de la zone** : à cause de l'imprécision du GPS,

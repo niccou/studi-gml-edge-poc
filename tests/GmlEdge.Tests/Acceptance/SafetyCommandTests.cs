@@ -1,4 +1,5 @@
 using System.Text.Json;
+using GmlEdge.Cli;
 
 namespace GmlEdge.Tests.Acceptance;
 
@@ -174,6 +175,30 @@ public sealed class SafetyCommandTests : IDisposable
         Assert.Equal(3, result.Code);
         Assert.Contains($"[ERROR] {TestData.PathOf(file)}", result.Error);
         Assert.False(File.Exists(ScorePath));
+    }
+
+    [Fact]
+    [Trait("Requirement", "EN-05")]
+    public async Task GivenAPreviousScore_WhenSafetyReadsTheTrace_ThenThePreviousScoreIsAlreadyGone()
+    {
+        _folder.Write("daily_score.json", "old");
+        var error = new FileWatchingWriter(ScorePath);
+
+        var code = await CliApplication.RunAsync(
+            [
+                "safety",
+                "--input", TestData.PathOf("accelerometer_data.csv"),
+                "--gps", TestData.PathOf("invalid/gps-bad-points.json"),
+                "--output", ScorePath,
+            ],
+            new StringWriter(),
+            error);
+
+        // The four invalid points are reported one by one, while the trace is being read.
+        Assert.Equal(0, code);
+        Assert.Equal(4, error.Observations.Count(observation => observation.Message.Contains("point", StringComparison.Ordinal)));
+        Assert.All(error.Observations, observation => Assert.False(observation.FileExists, observation.Message));
+        Assert.True(File.Exists(ScorePath));
     }
 
     [Fact]

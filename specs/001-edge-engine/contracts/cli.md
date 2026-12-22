@@ -57,6 +57,9 @@ lecture, écriture ou suppression de fichier.
 
 `demo` renvoie 0 ou 1. `generate` renvoie 0 ou 1.
 
+`safety` et `run` suppriment l'ancien score avant de lire le moindre fichier. Si c'est impossible, `safety`
+s'arrête et `run` continue avec le module ZFE.
+
 ## Messages
 
 | Étiquette | Usage | Sortie | Masqué par `--quiet` |

@@ -40,6 +40,9 @@ violents et score du jour).
   s'affichent côte à côte.
 - Q: Que faire si un fichier à écrire est aussi un fichier d'entrée, ou si `--hours` dépasse les dates
   représentables ? → A: Refuser avec le code 1, avant tout traitement.
+- Q: Quand supprimer l'ancien `daily_score.json` ? → A: Avant toute lecture, y compris celle du polygone et
+  de la trace GPS, dans `safety` et dans `run`. Si la suppression échoue, le module Safety est en échec,
+  mais `run` continue avec le module ZFE.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -150,7 +153,8 @@ vérifier le contenu du fichier.
 6. **Given** un accéléromètre absent, illisible ou sans ligne valide, **When** `run` est lancé,
    **Then** aucun `daily_score.json` n'est écrit, le module ZFE va au bout et le code de sortie est 3.
 7. **Given** un `daily_score.json` d'un lancement précédent et un accéléromètre inutilisable,
-   **When** le moteur est lancé, **Then** l'ancien fichier est supprimé et aucun score ne reste.
+   **When** le moteur est lancé, **Then** l'ancien fichier est supprimé avant toute lecture, y compris celle de la
+   trace GPS, et aucun score ne reste.
 8. **Given** un ancien `daily_score.json` verrouillé, **When** `run` est lancé, **Then** un message
    clair nomme le fichier, le module Safety s'arrête, le module ZFE va au bout et le code de sortie
    est 3.
@@ -282,7 +286,8 @@ trois séquences s'affichent.
   négative. Les noms de champs sont en anglais,
   la distance, le score et les valeurs sont arrondis à deux décimales et les dates sont en temps
   universel. La date du score vient du fichier d'accéléromètre. Le `daily_score.json` d'un lancement
-  précédent DOIT être supprimé au début du traitement Safety ; si la suppression est impossible,
+  précédent DOIT être supprimé avant toute lecture de fichier de données, y compris le polygone et la
+  trace GPS, dans `safety` et dans `run` ; si la suppression est impossible,
   c'est une erreur bloquante du module Safety (FR-018).
 
 **Robustesse et démo**

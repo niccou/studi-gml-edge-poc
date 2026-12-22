@@ -1,4 +1,5 @@
 using System.Text.Json;
+using GmlEdge.Cli;
 
 namespace GmlEdge.Tests.Acceptance;
 
@@ -77,6 +78,32 @@ public sealed class RunCommandTests : IDisposable
         Assert.Equal(3, result.Code);
         Assert.Equal("WARN,ALERT", result.ZoneEvents);
         Assert.False(File.Exists(ScorePath));
+    }
+
+    [Fact]
+    [Trait("Requirement", "EN-05")]
+    public async Task GivenAPreviousScore_WhenRunReadsThePolygonAndTheTrace_ThenThePreviousScoreIsAlreadyGone()
+    {
+        _folder.Write("daily_score.json", "old");
+        var error = new FileWatchingWriter(ScorePath);
+
+        var code = await CliApplication.RunAsync(
+            [
+                "run",
+                "--polygon", TestData.PathOf("invalid/polygon-not-closed.json"),
+                "--gps", TestData.PathOf("invalid/gps-bad-points.json"),
+                "--input", TestData.PathOf(Accelerometer),
+                "--output", ScorePath,
+            ],
+            new StringWriter(),
+            error);
+
+        // One warning about the polygon, then one per invalid point, while the files are being read.
+        Assert.Equal(0, code);
+        Assert.Contains("polygon-not-closed.json", error.Observations[0].Message);
+        Assert.Equal(4, error.Observations.Count(observation => observation.Message.Contains("point", StringComparison.Ordinal)));
+        Assert.All(error.Observations, observation => Assert.False(observation.FileExists, observation.Message));
+        Assert.True(File.Exists(ScorePath));
     }
 
     [Theory]

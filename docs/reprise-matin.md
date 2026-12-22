@@ -13,20 +13,21 @@ chaque PR se voit avec `gh pr checks <numéro>`.
 | 2 | [n° 6](https://github.com/niccou/studi-gml-edge-poc/pull/6) | `feat/zfe-module` | Zone à faibles émissions (ZFE), commande `zfe` | 165 | 97 % |
 | 3 | [n° 7](https://github.com/niccou/studi-gml-edge-poc/pull/7) | `feat/safety-module` | Freinages, score, commande `safety` | 243 | 98 % |
 | 4 | [n° 8](https://github.com/niccou/studi-gml-edge-poc/pull/8) | `feat/run-and-generate` | Commandes `run` et `generate`, mémoire | 286 | 98 % |
-| 5 | [n° 9](https://github.com/niccou/studi-gml-edge-poc/pull/9) | `feat/demo-and-readme` | Commande `demo`, README, cette note | 298 | 98 % |
+| 5 | [n° 9](https://github.com/niccou/studi-gml-edge-poc/pull/9) | `feat/demo-and-readme` | Commande `demo`, README, cette note | 300 | 98 % |
 
 Pic mémoire mesuré par la CI sur 2 880 000 mesures : 55 Mo pour `safety`, 58 Mo pour `run`, pour un budget de
 150 Mo. La limite est dans l'application depuis la PR n° 9 ; les PR n° 5 à 8 seules ne l'ont pas.
 
 ## Décisions à prendre
 
-Aucune. Le 2026-12-22, Nicolas a tranché D16 à D20 et validé les deux protections ; tout est appliqué dans la
+Aucune. Le 2026-12-22, Nicolas a tranché D16 à D22 et validé les deux protections ; tout est appliqué dans la
 PR n° 9.
 
-Copilot a laissé deux remarques sur la PR n° 7, non traitées :
+Les deux remarques de Copilot sur la PR n° 7 sont traitées dans la PR n° 9 :
 
-- la protection des fichiers d'entrée ne voit pas les liens symboliques ;
-- `safety` supprime l'ancien score après la lecture de la trace GPS, pas avant.
+- l'ancien score est supprimé avant toute lecture, dans `safety` et `run` ;
+- la protection des fichiers d'entrée ne suit pas les liens symboliques : c'est une limite connue, notée dans
+  [notes-algo.md](./notes-algo.md).
 
 Sa remarque sur la PR n° 8 (mesurer aussi `run`) est traitée dans la PR n° 9.
 

@@ -24,7 +24,7 @@
 | 2 | 3 | T018 à T027 | Commande `zfe` |
 | 3 | 4 et 5 | T028 à T043 | Commande `safety` et score |
 | 4 | 6 | T044 à T054 | Commandes `run` et `generate`, mesure mémoire |
-| 5 | 7 | T055 à T062 | Commande `demo` et README |
+| 5 | 7 | T055 à T063 | Commande `demo` et README |
 
 Règles valables pour chaque PR : code et commits en anglais, documentation XML citant l'exigence sur
 toute fonction publique, aucun test désactivé, couverture d'au moins 80 % sur `Core` et `Cli`, taux
@@ -231,6 +231,7 @@ scénario écrit : situation de départ, action, résultat attendu.
 - [X] T059 [US4] Rétablir l'étape « Démo (fumée) » avec `demo --delay-ms 0` dans `.github/workflows/ci.yml`
 - [X] T060 [US4] Relire `docs/notes-algo.md` (toutes les fonctions publiques y figurent) et mettre à jour `docs/ia/journal-prompts.md`
 - [X] T062 [US4] Compléter `Tests/Acceptance/DemoCommandTests.cs` puis `Cli/Commands/DemoCommand.cs` : score du cas normal dans le dossier courant et affiché, fichier bruité compté sans puis avec filtre, pause avant chaque erreur (scénarios 8 à 10 du parcours 4) ; cite EN-04, EN-05, EN-07 et EN-08
+- [X] T063 [US3] Compléter `Tests/Acceptance/SafetyCommandTests.cs` et `Tests/Acceptance/RunCommandTests.cs`, puis `Cli/SafetyModule.cs`, `Cli/Commands/SafetyCommand.cs` et `Cli/Commands/RunCommand.cs` : ancien score supprimé avant toute lecture (FR-014) ; cite EN-05 et EN-09
 - [ ] T061 [US4] Faire valider par Nicolas la lisibilité de la démo (SC-008) et le README sur une machine propre, en suivant `specs/001-edge-engine/quickstart.md`
 
 **Checkpoint PR 5**
@@ -278,7 +279,7 @@ T021 Tests/Acceptance/ZfeCommandTests.cs
 | FR-001, FR-006, FR-016, FR-020 | T006 à T016 |
 | FR-002 à FR-005 | T018, T019, T021 à T023 |
 | FR-007 à FR-010, FR-023 | T028 à T031, T036 |
-| FR-011 à FR-014, FR-025 | T032 à T042 |
+| FR-011 à FR-014, FR-025 | T032 à T042, T063 |
 | FR-015, FR-021 | T055 à T059, T062 |
 | FR-017, FR-018 | T010, T016, T021, T036, T044, T049, T058 |
 | FR-019, FR-022, FR-024 | T020, T021, T024, T036, T055 |

@@ -53,9 +53,10 @@ jetable.
 
 ## R6. Suppression et écriture du score
 
-- **Decision**: supprimer l'ancien fichier au début du traitement Safety, écrire
+- **Decision**: supprimer l'ancien fichier avant de lire le moindre fichier de données, écrire
   `daily_score.json.tmp` dans le même dossier, puis le renommer.
-- **Rationale**: un renommage dans le même dossier ne laisse jamais un fichier à moitié écrit.
+- **Rationale**: un renommage dans le même dossier ne laisse jamais un fichier à moitié écrit. Supprimer
+  d'abord évite qu'une coupure pendant la lecture laisse un ancien score.
 - **À savoir**: sous Linux, un fichier ouvert par un autre programme peut quand même être supprimé
   (vérifié). Le test d'un score impossible à supprimer place donc un **dossier** nommé
   `daily_score.json` : la suppression échoue avec `UnauthorizedAccessException` (vérifié sous Linux).

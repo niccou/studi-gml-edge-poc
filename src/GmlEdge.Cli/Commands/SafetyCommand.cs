@@ -7,7 +7,8 @@ public static class SafetyCommand
         ["--input", "--output", "--gps", "--threshold", "--window-ms", "--refractory-ms", "--quiet"];
 
     /// <summary>
-    /// Measures the distance if a trace is given, then runs the Safety module (EN-05, FR-018, FR-025). O(N).
+    /// Deletes the previous score, measures the distance if a trace is given, then runs the Safety module (EN-05,
+    /// FR-014, FR-018, FR-025). O(N).
     /// </summary>
     /// <param name="arguments">Options of the command.</param>
     /// <param name="output">Standard output.</param>
@@ -22,6 +23,11 @@ public static class SafetyCommand
             options.RequiredOutput("--output", "--input", "--gps"),
             options.SafetyParameters,
             reporter);
+
+        if (!module.DeletePreviousScore())
+        {
+            return ExitCode.SafetyFailure;
+        }
 
         var gps = gpsPath is null
             ? new GpsPassResult(IsUsable: true, DistanceKm: null)
