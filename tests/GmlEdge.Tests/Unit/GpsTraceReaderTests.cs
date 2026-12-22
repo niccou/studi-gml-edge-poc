@@ -87,11 +87,17 @@ public class GpsTraceReaderTests
         Assert.Empty(await TestData.ToListAsync(GpsTraceReader.ReadAsync(TestData.Json("[]"))));
     }
 
-    [Fact]
-    public async Task RejectsAnEmptyFile()
+    [Theory]
+    [InlineData("invalid/empty.json", "fichier vide")]
+    [InlineData("invalid/gps-corrupted-middle.json", "ligne 6")]
+    [InlineData("invalid/polygon-bad-syntax.json", "ligne 3")]
+    public async Task GivesTheExactCauseWhenTheFileIsUnusable(string file, string cause)
     {
-        using var stream = TestData.Open("invalid/empty.json");
+        using var stream = TestData.Open(file);
 
-        await Assert.ThrowsAsync<UnusableInputException>(() => TestData.ToListAsync(GpsTraceReader.ReadAsync(stream)));
+        var exception = await Assert.ThrowsAsync<UnusableInputException>(
+            () => TestData.ToListAsync(GpsTraceReader.ReadAsync(stream)));
+
+        Assert.Contains(cause, exception.Message);
     }
 }

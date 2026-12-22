@@ -12,6 +12,20 @@ V : sommets du polygone.
 | `AccelerometerReader.Read` | O(N) | O(1) | Une ligne à la fois |
 | `GeoPoint.IsValid` | O(1) | O(1) | Deux comparaisons par coordonnée |
 
+## Module ZFE (zone à faibles émissions)
+
+| Fonction | Temps | Mémoire | Pourquoi |
+|---|---|---|---|
+| `new Zone(...)` | O(V) | O(V) | Conversion en mètres et boîte englobante, une seule fois |
+| `Zone.Locate` et `ZoneMonitor.Update` | O(1) loin de la zone, O(V) sinon | O(1) | La boîte élargie écarte les points lointains ; sinon, un passage sur les côtés pour la distance et un pour le ray casting |
+| `Zone.IsInBoundingBox` et `BoundingBox.Contains` | O(1) | O(1) | Quatre comparaisons |
+| `Zone.DistanceToEdgeMeters` | O(V) | O(1) | Un passage sur les côtés |
+| `GpsPass.RunAsync` et `ZfeCommand.RunAsync` | O(N) loin de la zone, O(N × V) au pire | O(V) | N et V sont deux jeux de données différents : ce n'est pas du O(N²) |
+
+**Écart avec l'énoncé, point GPS n° 3** : l'annexe 3 le marque « IN (Bordure) ». Il est dans la boîte
+englobante, mais hors du polygone, à 451 m du bord. L'algorithme n'est pas modifié pour coller à cette valeur
+(principe V) : le point déclenche `[WARN ZFE]`, et `[ALERT ZFE]` arrive au point 4.
+
 ## Ligne de commande
 
 | Fonction | Temps | Mémoire | Pourquoi |
@@ -35,3 +49,5 @@ V : sommets du polygone.
 - **Ligne ou élément géant** : une ligne CSV (Comma-Separated Values) ou un élément JSON (JavaScript Object
   Notation) de plusieurs centaines de mégaoctets serait chargé en entier, car .NET lit une ligne ou un
   élément à la fois.
+- **Zone à cheval sur le 180e méridien ou près d'un pôle** : non gérée, car le plan local suppose une zone de
+  la taille d'une ville.
