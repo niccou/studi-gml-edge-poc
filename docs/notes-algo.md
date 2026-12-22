@@ -69,7 +69,7 @@ avec l'application telle qu'elle est livrée, le 2026-12-22 :
 | Machine | `safety` | `zfe` | `run` |
 |---|---|---|---|
 | Conteneur de développement | 55 Mo | 52 Mo | 55 Mo |
-| Intégration continue GitHub | mesure en cours | mesure en cours | mesure en cours |
+| Intégration continue GitHub | 55 Mo | 51 Mo | 58 Mo |
 
 **Pourquoi une limite dans l'application** : les algorithmes gardent très peu de données, mais chaque ligne lue
 crée des objets temporaires. .NET les laisse s'accumuler avant de nettoyer, et la quantité tolérée dépend de la

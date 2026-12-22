@@ -15,7 +15,7 @@ chaque PR se voit avec `gh pr checks <numéro>`.
 | 4 | [n° 8](https://github.com/niccou/studi-gml-edge-poc/pull/8) | `feat/run-and-generate` | Commandes `run` et `generate`, mémoire | 286 | 98 % |
 | 5 | [n° 9](https://github.com/niccou/studi-gml-edge-poc/pull/9) | `feat/demo-and-readme` | Commande `demo`, README, cette note | 298 | 98 % |
 
-Pic mémoire mesuré par la CI sur 2 880 000 mesures : mesure en cours pour `safety`, mesure en cours pour `run`, pour un budget de
+Pic mémoire mesuré par la CI sur 2 880 000 mesures : 55 Mo pour `safety`, 58 Mo pour `run`, pour un budget de
 150 Mo. La limite est dans l'application depuis la PR n° 9 ; les PR n° 5 à 8 seules ne l'ont pas.
 
 ## Décisions à prendre
