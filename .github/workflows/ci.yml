@@ -67,3 +67,44 @@ jobs:
           name: test-results
           path: TestResults
           if-no-files-found: ignore
+
+  # Exigence EN-10 (annexe 2 de l'énoncé) : « RAM disponible pour l'app : 150 Mo maximum ».
+  memory-budget:
+    name: Budget mémoire 150 Mo (8 h à 100 Hz)
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build src/GmlEdge.Cli -c Release
+
+      - name: Générer 2 880 000 lignes d'accéléromètre et une longue trace GPS
+        run: |
+          mkdir -p tmp
+          dotnet "$CLI_DLL" generate --hours 8 --hz 100 --accel-out tmp/accel-8h.csv --gps-points 100000 --gps-out tmp/gps-long.json
+
+      # Deux garde-fous : le tas .NET est plafonné à 150 Mo (plantage si dépassé)
+      # et la mémoire réelle du processus (RSS) est mesurée puis comparée au budget.
+      - name: Traitement complet sous contrainte mémoire
+        env:
+          DOTNET_GCHeapHardLimit: "0x9600000" # 150 Mo
+        run: |
+          /usr/bin/time -v dotnet "$CLI_DLL" safety --input tmp/accel-8h.csv --gps tmp/gps-long.json --output tmp/daily_score.json --quiet 2> tmp/time-safety.txt
+          /usr/bin/time -v dotnet "$CLI_DLL" zfe --polygon data/lyon_polygon.json --gps tmp/gps-long.json --quiet 2> tmp/time-zfe.txt
+          for f in tmp/time-safety.txt tmp/time-zfe.txt; do
+            kb=$(grep "Maximum resident set size" "$f" | awk '{print $6}')
+            echo "$f : pic mémoire $((kb / 1024)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$kb" -le 153600 || { echo "Budget de 150 Mo dépassé"; exit 1; }
+          done
+
+      # Le fichier généré contient 12 freinages par défaut (--brakings 12).
+      - name: Vérifier les 12 freinages détectés
+        run: |
+          count=$(jq '.harshBrakingCount' tmp/daily_score.json)
+          echo "Freinages détectés : $count (attendu : 12)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$count" = "12"

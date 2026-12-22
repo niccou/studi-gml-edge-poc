@@ -48,6 +48,29 @@ tort sous le seuil.
 **Annexe 3** : à une mesure par seconde, la fenêtre de 300 ms ne contient qu'une mesure. Le filtre ne lisse
 donc rien sur ces données ; son utilité se voit à 100 mesures par seconde.
 
+## Enchaînement et données générées
+
+| Fonction | Temps | Mémoire | Pourquoi |
+|---|---|---|---|
+| `RunCommand.RunAsync` | O(N) loin de la zone, O(N × V) au pire | O(V + B) | Les deux modules l'un après l'autre, chaque fichier lu une seule fois |
+| `AccelerometerGenerator.Write`, `GpsTraceGenerator.Write`, `GenerateCommand.Run` | O(N) | O(1) | Chaque ligne est écrite dès qu'elle est calculée |
+
+**Utilité du filtre** : sur un fichier généré avec 12 freinages et 12 pointes isolées, la fenêtre de 300 ms
+trouve 12 freinages. Sans filtre (`--window-ms 0`), 24 sont comptés, dont 12 à tort.
+
+**Temps proportionnel** : un test vérifie que doubler le nombre de mesures multiplie le temps par 2,5 au plus.
+
+## Pic mémoire mesuré
+
+Budget : 150 Mo (annexe 2). Mesures sur 2 880 000 lignes (8 h à 100 mesures par seconde) et 100 000 points GPS :
+
+| Machine | `safety` | `zfe` |
+|---|---|---|
+| Conteneur de développement, 2026-12-21 | 54 Mo | 51 Mo |
+| Intégration continue GitHub, 2026-12-21 | 64 Mo | 55 Mo |
+
+Le job « Budget mémoire 150 Mo » refait la mesure à chaque pull request et échoue au-dessus de 150 Mo.
+
 ## Ligne de commande
 
 | Fonction | Temps | Mémoire | Pourquoi |
@@ -73,3 +96,5 @@ donc rien sur ces données ; son utilité se voit à 100 mesures par seconde.
   élément à la fois.
 - **Zone à cheval sur le 180e méridien ou près d'un pôle** : non gérée, car le plan local suppose une zone de
   la taille d'une ville.
+- **Données générées** : le même tirage aléatoire est garanti pour une version donnée de .NET, pas entre deux
+  versions majeures.
