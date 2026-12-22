@@ -4,6 +4,12 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
+  <!-- EN-10: 150 MB at most for the whole process. The .NET heap is limited to 100 MB (104857600 bytes); the
+       rest is left to the runtime itself. Without a limit, the peak depends on the machine. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="104857600" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../GmlEdge.Core/GmlEdge.Core.csproj" />
   </ItemGroup>

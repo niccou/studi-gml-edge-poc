@@ -24,6 +24,13 @@ Aucune décision en attente.
 | D13. Seuil de freinage | Strict : freinage si la valeur filtrée est inférieure à -2,5 m/s² ; fin et réarmement à -2,5 m/s² ou plus | 2026-12-21 |
 | D14. Valeurs absurdes | Accélération hors de ±200 m/s² ou horodatage hors des dates représentables : ligne invalide | 2026-12-21 |
 | D15. Trace GPS corrompue au milieu | Alertes déjà affichées conservées, échec du module ZFE, distance et score à `null`, jamais de distance partielle | 2026-12-21 |
+| D16. `daily_score.json` de la démo | Écrit dans le dossier courant par le cas normal, et contenu affiché à l'écran | 2026-12-22 |
+| D17. Pause entre les erreurs de la démo | B : même pause que `--delay-ms` avant chaque erreur | 2026-12-22 |
+| D18. Protections des fichiers et des durées | Un fichier d'entrée n'est jamais écrasé (code 1) ; `--hours` limité à 69 millions d'heures | 2026-12-22 |
+| D19. Fichier bruité dans la démo (EN-08) | Généré à 100 mesures par seconde, 3 freinages et des pointes isolées ; comptes sans et avec filtre côte à côte | 2026-12-22 |
+| D20. Limite mémoire | Dans l'application, pas dans la CI : tas .NET limité à 100 Mo (`System.GC.HeapHardLimit`) ; `run` est aussi mesurée | 2026-12-22 |
+| D21. Moment de la suppression de l'ancien score (précise D8) | Avant toute lecture, dans `safety` et `run`. Suppression impossible : échec de Safety, mais `run` continue avec ZFE | 2026-12-22 |
+| D22. Liens symboliques | Pas de code : limite notée dans `docs/notes-algo.md` | 2026-12-22 |
 
 Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--delay-ms`, codes de sortie,
 `generate`) sont dans la section « Clarifications » de `specs/001-edge-engine/spec.md`.

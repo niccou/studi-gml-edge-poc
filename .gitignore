@@ -485,3 +485,5 @@ $RECYCLE.BIN/
 /tmp/
 TestResults/
 daily_score.json
+/accel.csv
+/gps.json

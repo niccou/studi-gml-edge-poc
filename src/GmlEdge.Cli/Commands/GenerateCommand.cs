@@ -22,7 +22,7 @@ public static class GenerateCommand
         var pointCount = options.GpsPoints;
         var measureCount = (long)(options.Hours * SecondsPerHour * options.Hz);
         var generator = new AccelerometerGenerator(measureCount, options.Hz, options.Brakings, options.Seed);
-        var reporter = new ConsoleReporter(output, error, isQuiet: false);
+        var reporter = new ConsoleReporter(output, error);
 
         var isWritten = TryWrite(accelerometerPath, generator.Write, reporter)
             && TryWrite(gpsPath, json => GpsTraceGenerator.Write(json, pointCount), reporter);

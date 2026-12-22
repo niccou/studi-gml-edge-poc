@@ -15,23 +15,30 @@ public sealed class SafetyModule(
     SafetyParameters parameters,
     ConsoleReporter reporter)
 {
+    private readonly ScoreFile _scoreFile = new(outputPath);
     private long _rowsRead;
     private long _rowsIgnored;
     private long? _firstTimestamp;
 
+    /// <summary>Score written by the last run, or null when there is none (EN-05, EN-08, FR-014).</summary>
+    public DailyScore? Score { get; private set; }
+
     /// <summary>
-    /// Runs the whole module; any problem with a file stops this module only (EN-05, EN-09, FR-018). O(N) in
+    /// Deletes the score of a previous run. To call before reading any file, so that a power cut during the
+    /// reading cannot leave an old score that looks like the current one (EN-05, EN-09, FR-014). O(1).
+    /// </summary>
+    /// <returns>False when the deletion failed: the module must not run.</returns>
+    public bool DeletePreviousScore() =>
+        Try(outputPath, "ancien score impossible à supprimer", _scoreFile.DeletePrevious);
+
+    /// <summary>
+    /// Reads the measures, then writes the score; any problem with a file stops this module only (EN-05, EN-09, FR-018). O(N) in
     /// time; memory O(number of brakings).
     /// </summary>
     /// <param name="distanceKm">Distance of the day, or null when it is unknown.</param>
     /// <returns>False when no score could be written.</returns>
-    public bool Run(double? distanceKm)
-    {
-        var scoreFile = new ScoreFile(outputPath);
-        return Try(outputPath, "ancien score impossible à supprimer", scoreFile.DeletePrevious)
-            && DetectBrakings() is { } brakings
-            && WriteScore(scoreFile, brakings, distanceKm);
-    }
+    public bool Run(double? distanceKm) =>
+        DetectBrakings() is { } brakings && WriteScore(brakings, distanceKm);
 
     private IReadOnlyList<BrakingEvent>? DetectBrakings()
     {
@@ -85,21 +92,23 @@ public sealed class SafetyModule(
 
         if (isNewBraking)
         {
+            var kind = parameters.SmoothingWindowMs == 0 ? "brute" : "filtrée";
             reporter.Braking(string.Create(
                 CultureInfo.InvariantCulture,
-                $"{UnixTime.Format(measure.TimestampMicroseconds)}, accélération filtrée {filteredAcceleration:F2} m/s²"));
+                $"{UnixTime.Format(measure.TimestampMicroseconds)}, accélération {kind} {filteredAcceleration:F2} m/s²"));
         }
     }
 
-    private bool WriteScore(ScoreFile scoreFile, IReadOnlyList<BrakingEvent> brakings, double? distanceKm)
+    private bool WriteScore(IReadOnlyList<BrakingEvent> brakings, double? distanceKm)
     {
         // A usable file has at least one valid row, so the first timestamp is known.
         var score = new DailyScore(_firstTimestamp!.Value, distanceKm, brakings, parameters, _rowsRead, _rowsIgnored);
-        if (!Try(outputPath, "score impossible à écrire", () => scoreFile.Write(score)))
+        if (!Try(outputPath, "score impossible à écrire", () => _scoreFile.Write(score)))
         {
             return false;
         }
 
+        Score = score;
         ReportScore(score);
         return true;
     }

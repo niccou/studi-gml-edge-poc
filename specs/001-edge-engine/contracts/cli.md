@@ -29,6 +29,9 @@
 
 Si `--hz` ou `--hours` est trop petit, le message donne les valeurs minimales.
 
+Un fichier à écrire qui est aussi un fichier d'entrée de la même commande est refusé, de même qu'une durée
+`--hours` de plus de 69 millions d'heures.
+
 Une commande ou option inconnue, répétée, sans valeur ou hors limites donne le code 1, avant toute
 lecture, écriture ou suppression de fichier.
 
@@ -54,6 +57,9 @@ lecture, écriture ou suppression de fichier.
 
 `demo` renvoie 0 ou 1. `generate` renvoie 0 ou 1.
 
+`safety` et `run` suppriment l'ancien score avant de lire le moindre fichier. Si c'est impossible, `safety`
+s'arrête et `run` continue avec le module ZFE.
+
 ## Messages
 
 | Étiquette | Usage | Sortie | Masqué par `--quiet` |
@@ -69,3 +75,13 @@ lecture, écriture ou suppression de fichier.
 
 Le texte des messages est en français. La pause a lieu après l'affichage d'un point et de son alerte,
 jamais après le dernier point. Seules `zfe` et `demo` ont l'option `--delay-ms`.
+Dans `demo`, la même pause précède aussi chaque erreur provoquée.
+
+## Démo
+
+1. Cas normal sur l'annexe 3 : `daily_score.json` est écrit dans le dossier courant et son contenu s'affiche.
+2. Fichier bruité de 36 s à 100 mesures par seconde, avec 3 freinages et 3 pointes isolées, traité avec une
+   fenêtre de 0 ms puis de 300 ms : 6 et 3 freinages, affichés côte à côte.
+3. Treize erreurs provoquées, chacune comparée à son code attendu.
+
+Les cas 2 et 3 écrivent dans un dossier temporaire, supprimé à la fin.

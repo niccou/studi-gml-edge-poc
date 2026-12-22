@@ -10,8 +10,8 @@ public static class RunCommand
     ];
 
     /// <summary>
-    /// Follows the truck, then writes the score. The trace is read only once, so that the distance is known even
-    /// without a zone (EN-02, EN-05, FR-018). O(N) far from the zone, O(N × V) at worst.
+    /// Deletes the previous score, follows the truck, then writes the new score. The trace is read only once, so
+    /// that the distance is known even without a zone (EN-02, EN-05, FR-014, FR-018). O(N) far from the zone, O(N × V) at worst.
     /// </summary>
     /// <param name="arguments">Options of the command.</param>
     /// <param name="output">Standard output.</param>
@@ -36,9 +36,11 @@ public static class RunCommand
             options.SafetyParameters,
             reporter);
 
+        // Without this deletion, no new score is possible, but the zone must still be watched.
+        var isPreviousScoreDeleted = safety.DeletePreviousScore();
         var monitor = await ZfeCommand.LoadMonitorAsync(polygonPath, warnDistance, reporter);
         var gps = await GpsPass.RunAsync(gpsPath, monitor, reporter);
-        var isScoreWritten = safety.Run(gps.DistanceKm);
+        var isScoreWritten = isPreviousScoreDeleted && safety.Run(gps.DistanceKm);
 
         return (IsZoneChecked: monitor is not null && gps.IsUsable, isScoreWritten) switch
         {
