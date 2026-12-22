@@ -28,6 +28,7 @@ Aucune décision en attente.
 | D17. Pause entre les erreurs de la démo | B : même pause que `--delay-ms` avant chaque erreur | 2026-12-22 |
 | D18. Protections des fichiers et des durées | Un fichier d'entrée n'est jamais écrasé (code 1) ; `--hours` limité à 69 millions d'heures | 2026-12-22 |
 | D19. Fichier bruité dans la démo (EN-08) | Généré à 100 mesures par seconde, 3 freinages et des pointes isolées ; comptes sans et avec filtre côte à côte | 2026-12-22 |
+| D20. Limite mémoire | Dans l'application, pas dans la CI : tas .NET limité à 100 Mo (`System.GC.HeapHardLimit`) ; `run` est aussi mesurée | 2026-12-22 |
 
 Les cinq clarifications suivantes (freinage continu, valeur enregistrée, `--delay-ms`, codes de sortie,
 `generate`) sont dans la section « Clarifications » de `specs/001-edge-engine/spec.md`.

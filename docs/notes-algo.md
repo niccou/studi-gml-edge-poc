@@ -63,14 +63,36 @@ trouve 12 freinages. Sans filtre (`--window-ms 0`), 24 sont comptés, dont 12 à
 
 ## Pic mémoire mesuré
 
-Budget : 150 Mo (annexe 2). Mesures sur 2 880 000 lignes (8 h à 100 mesures par seconde) et 100 000 points GPS :
+Budget : 150 Mo (annexe 2). Mesures sur 2 880 000 lignes (8 h à 100 mesures par seconde) et 100 000 points GPS,
+avec l'application telle qu'elle est livrée, le 2026-12-22 :
 
-| Machine | `safety` | `zfe` |
+| Machine | `safety` | `zfe` | `run` |
+|---|---|---|---|
+| Conteneur de développement | 55 Mo | 52 Mo | 55 Mo |
+| Intégration continue GitHub | mesure en cours | mesure en cours | mesure en cours |
+
+**Pourquoi une limite dans l'application** : les algorithmes gardent très peu de données, mais chaque ligne lue
+crée des objets temporaires. .NET les laisse s'accumuler avant de nettoyer, et la quantité tolérée dépend de la
+machine, notamment du cache de son processeur. Sans limite, `safety` a donc atteint 175 Mo sur une autre
+machine, au-dessus du budget.
+
+**Solution** : `GmlEdge.Cli.csproj` limite le tas .NET (la mémoire des objets) à 100 Mo, avec
+`System.GC.HeapHardLimit`. Les 50 Mo restants sont pour .NET lui-même : code chargé, piles, bibliothèques. Si
+la limite était atteinte malgré le nettoyage, l'application afficherait une erreur et renverrait le code 1.
+
+**Vérification** : `safety`, dans le conteneur de développement, en forçant la quantité d'objets temporaires
+tolérée (variable `DOTNET_GCgen0size`) :
+
+| Quantité tolérée | Sans limite | Avec la limite livrée |
 |---|---|---|
-| Conteneur de développement, 2026-12-21 | 54 Mo | 51 Mo |
-| Intégration continue GitHub, 2026-12-21 | 64 Mo | 55 Mo |
+| 64 Mo | 110 Mo | 78 Mo |
+| 128 Mo | 174 Mo | 78 Mo |
+| 256 Mo | 175 Mo | 78 Mo |
 
-Le job « Budget mémoire 150 Mo » refait la mesure à chaque pull request et échoue au-dessus de 150 Mo.
+**Correction** : les premières mesures de la CI (intégration continue), 64 Mo et 55 Mo, utilisaient une limite
+de 150 Mo posée par la CI elle-même. Elles ne décrivaient pas l'application livrée. Cette limite a été retirée
+de `ci.yml`. Le job « Budget mémoire 150 Mo » mesure `safety`, `zfe` et `run` à chaque pull request, et
+échoue au-dessus de 150 Mo.
 
 ## Ligne de commande
 

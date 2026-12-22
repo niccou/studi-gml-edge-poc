@@ -92,15 +92,15 @@ jobs:
           mkdir -p tmp
           dotnet "$CLI_DLL" generate --hours 8 --hz 100 --accel-out tmp/accel-8h.csv --gps-points 100000 --gps-out tmp/gps-long.json
 
-      # Deux garde-fous : le tas .NET est plafonné à 150 Mo (plantage si dépassé)
-      # et la mémoire réelle du processus (RSS) est mesurée puis comparée au budget.
-      - name: Traitement complet sous contrainte mémoire
-        env:
-          DOTNET_GCHeapHardLimit: "0x9600000" # 150 Mo
+      # L'application est mesurée telle qu'elle est livrée : elle limite elle-même son tas .NET à 100 Mo
+      # (GmlEdge.Cli.csproj). La mémoire réelle du processus (RSS) est comparée au budget.
+      - name: Traitement complet et pic mémoire
         run: |
+          test "$(jq '.runtimeOptions.configProperties["System.GC.HeapHardLimit"]' "${CLI_DLL%.dll}.runtimeconfig.json")" = "104857600" || { echo "Limite mémoire absente de l'application"; exit 1; }
           /usr/bin/time -v dotnet "$CLI_DLL" safety --input tmp/accel-8h.csv --gps tmp/gps-long.json --output tmp/daily_score.json --quiet 2> tmp/time-safety.txt
           /usr/bin/time -v dotnet "$CLI_DLL" zfe --polygon data/lyon_polygon.json --gps tmp/gps-long.json --quiet 2> tmp/time-zfe.txt
-          for f in tmp/time-safety.txt tmp/time-zfe.txt; do
+          /usr/bin/time -v dotnet "$CLI_DLL" run --polygon data/lyon_polygon.json --gps tmp/gps-long.json --input tmp/accel-8h.csv --output tmp/run_score.json --quiet 2> tmp/time-run.txt
+          for f in tmp/time-safety.txt tmp/time-zfe.txt tmp/time-run.txt; do
             kb=$(grep "Maximum resident set size" "$f" | awk '{print $6}')
             echo "$f : pic mémoire $((kb / 1024)) Mo" | tee -a "$GITHUB_STEP_SUMMARY"
             test "$kb" -le 153600 || { echo "Budget de 150 Mo dépassé"; exit 1; }
@@ -109,6 +109,8 @@ jobs:
       # Le fichier généré contient 12 freinages par défaut (--brakings 12).
       - name: Vérifier les 12 freinages détectés
         run: |
-          count=$(jq '.harshBrakingCount' tmp/daily_score.json)
-          echo "Freinages détectés : $count (attendu : 12)" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$count" = "12"
+          for score in tmp/daily_score.json tmp/run_score.json; do
+            count=$(jq '.harshBrakingCount' "$score")
+            echo "$score, freinages détectés : $count (attendu : 12)" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$count" = "12" || exit 1
+          done
