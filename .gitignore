@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# GmlEdge: local runs and test results
+/tmp/
+TestResults/
+daily_score.json
