@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- Without this, .NET needs the ICU library of the system, missing from a bare Linux, and crashes at start.
+         The application only uses the invariant culture. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <!-- EN-10: 150 MB at most for the whole process. The .NET heap is limited to 100 MB (104857600 bytes); the

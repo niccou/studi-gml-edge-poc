@@ -72,6 +72,48 @@ jobs:
       - name: Démo (fumée)
         run: dotnet "$CLI_DLL" demo --delay-ms 0
 
+  # Même publication que release.yml : l'exécutable doit fonctionner sur une machine sans .NET.
+  self-contained:
+    name: Exécutable autonome (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: windows-latest, rid: win-x64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publication autonome en un seul fichier
+        run: |
+          dotnet publish src/GmlEdge.Cli -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o out
+          cp -r data out/
+
+      # Conteneur Ubuntu nu : ni .NET, ni réseau.
+      - name: Démo sans .NET ni réseau (Linux)
+        if: runner.os == 'Linux'
+        run: >
+          docker run --rm --network none -v "$PWD/out:/app" -w /app ubuntu:24.04
+          sh -c '! command -v dotnet && ./GmlEdge.Cli demo --delay-ms 0'
+
+      # .NET est préinstallé sur cette machine : on le retire du PATH.
+      - name: Démo sans .NET dans le PATH (Windows)
+        if: runner.os == 'Windows'
+        working-directory: out
+        run: |
+          export PATH=/usr/bin
+          unset DOTNET_ROOT
+          ! command -v dotnet
+          ./GmlEdge.Cli.exe demo --delay-ms 0
+
   # Exigence EN-10 (annexe 2 de l'énoncé) : « RAM disponible pour l'app : 150 Mo maximum ».
   memory-budget:
     name: Budget mémoire 150 Mo (8 h à 100 Hz)

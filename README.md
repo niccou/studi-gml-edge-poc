@@ -5,7 +5,23 @@ Preuve de concept d'un moteur embarqué dans une tablette de camion, qui fonctio
 - **module ZFE** (zone à faibles émissions) : alerte quand le camion entre dans la zone ;
 - **module Safety** : compte les freinages violents et écrit le score du jour dans `daily_score.json`.
 
-## Prérequis
+## Essayer sans installer .NET
+
+Les exécutables autonomes contiennent déjà .NET. Télécharger le paquet de la
+[dernière version](https://github.com/niccou/studi-gml-edge-poc/releases/latest), le décompresser, puis
+ouvrir un terminal dans le dossier obtenu :
+
+| Système | Paquet | Commande |
+|---|---|---|
+| Windows (x64) | `gml-edge-poc-win-x64.zip` | `.\GmlEdge.Cli.exe demo` |
+| Linux (x64) | `gml-edge-poc-linux-x64.zip` | `./GmlEdge.Cli demo` |
+| macOS (puce Apple) | `gml-edge-poc-osx-arm64.zip` | `./GmlEdge.Cli demo` |
+
+Les exécutables ne sont pas signés : Windows ou macOS peut demander une confirmation au premier lancement.
+Les autres commandes de ce fichier s'utilisent de la même façon, en remplaçant
+`dotnet run --project src/GmlEdge.Cli -c Release --` par le nom de l'exécutable.
+
+## Prérequis pour construire le projet
 
 [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (kit de développement), sous Windows, Linux
 ou macOS. Le réseau sert seulement à la première construction, pour télécharger les paquets de test.
